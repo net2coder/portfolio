@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -81,7 +80,7 @@ const About = () => {
             <div className="absolute inset-0 border-2 border-portfolio-primary rounded translate-x-4 translate-y-4 group-hover:translate-x-2 group-hover:translate-y-2 transition-all duration-300"></div>
             <div className="absolute inset-0 bg-portfolio-primary/20 rounded z-10 group-hover:bg-transparent transition-all duration-300"></div>
             <img 
-              src="/lovable-uploads/1e8b3169-7674-40fd-9e28-9801dbd54fe8.png" 
+              src="https://avatars.githubusercontent.com/u/68775305?v=4" 
               alt="Alok Kumar"
               className="rounded w-full h-full object-cover relative z-0"
             />
@@ -93,4 +92,3 @@ const About = () => {
 };
 
 export default About;
-
