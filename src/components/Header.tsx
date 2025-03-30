@@ -1,0 +1,121 @@
+
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+
+const navLinks = [
+  { name: '01. About', href: '#about' },
+  { name: '02. Experience', href: '#experience' },
+  { name: '03. Projects', href: '#projects' },
+  { name: '04. Contact', href: '#contact' }
+];
+
+const Header = () => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  const toggleMenu = () => {
+    setIsMenuOpen(!isMenuOpen);
+  };
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollTop = window.scrollY;
+      if (scrollTop > 50) {
+        setScrolled(true);
+      } else {
+        setScrolled(false);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
+
+  return (
+    <header 
+      className={cn('fixed top-0 w-full z-50 py-4 px-6 md:px-10 lg:px-12 transition-all duration-300',
+        scrolled ? 'bg-portfolio-background/90 shadow-md nav-blur' : 'bg-transparent'
+      )}
+    >
+      <div className="flex justify-between items-center">
+        <Link 
+          to="/" 
+          className="text-portfolio-primary font-mono text-xl md:text-2xl hover:opacity-80 transition-opacity"
+        >
+          net2coder
+        </Link>
+
+        {/* Desktop Navigation */}
+        <nav className="hidden md:flex items-center space-x-8">
+          {navLinks.map((link, index) => (
+            <a 
+              key={index}
+              href={link.href} 
+              className="nav-link font-mono text-sm"
+            >
+              <span className="mr-1">{link.name.split('.')[0]}.</span>
+              <span>{link.name.split('.')[1]}</span>
+            </a>
+          ))}
+          <Button
+            className="bg-transparent hover:bg-transparent text-portfolio-primary border border-portfolio-primary hover:shadow-[4px_4px_0px_0px_rgba(100,255,218,0.15)] transition duration-200 rounded px-4 py-2 text-sm"
+            asChild
+          >
+            <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
+          </Button>
+        </nav>
+
+        {/* Mobile Navigation Toggle */}
+        <button 
+          className="md:hidden text-portfolio-primary" 
+          onClick={toggleMenu}
+        >
+          {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </div>
+
+      {/* Mobile Navigation Menu */}
+      <div 
+        className={cn(
+          "md:hidden fixed top-0 right-0 bottom-0 bg-portfolio-backgroundLight w-3/4 z-50 flex flex-col px-6 pt-24 transform transition-transform duration-300",
+          isMenuOpen ? "translate-x-0" : "translate-x-full"
+        )}
+      >
+        <nav className="flex flex-col space-y-6 items-center">
+          {navLinks.map((link, index) => (
+            <a 
+              key={index}
+              href={link.href} 
+              className="nav-link font-mono text-lg"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              <span className="text-portfolio-primary">{link.name.split('.')[0]}.</span>
+              <span className="ml-1">{link.name.split('.')[1]}</span>
+            </a>
+          ))}
+          <Button
+            className="mt-4 bg-transparent hover:bg-transparent text-portfolio-primary border border-portfolio-primary rounded px-6 py-3 text-base w-full"
+            asChild
+          >
+            <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
+          </Button>
+        </nav>
+      </div>
+      
+      {/* Overlay */}
+      {isMenuOpen && (
+        <div 
+          className="md:hidden fixed inset-0 bg-black/50 z-40"
+          onClick={() => setIsMenuOpen(false)}
+        />
+      )}
+    </header>
+  );
+};
+
+export default Header;

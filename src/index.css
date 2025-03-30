@@ -1,3 +1,7 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -35,19 +39,12 @@
     --radius: 0.5rem;
 
     --sidebar-background: 0 0% 98%;
-
     --sidebar-foreground: 240 5.3% 26.1%;
-
     --sidebar-primary: 240 5.9% 10%;
-
     --sidebar-primary-foreground: 0 0% 98%;
-
     --sidebar-accent: 240 4.8% 95.9%;
-
     --sidebar-accent-foreground: 240 5.9% 10%;
-
     --sidebar-border: 220 13% 91%;
-
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
@@ -96,6 +93,123 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-portfolio-background text-portfolio-slate font-sans antialiased;
+    scroll-behavior: smooth;
+  }
+
+  a {
+    @apply transition-all duration-200;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply text-portfolio-white;
+  }
+
+  .section-heading {
+    @apply flex items-center font-semibold text-2xl md:text-3xl text-portfolio-white mb-8 whitespace-nowrap;
+  }
+
+  .section-heading::after {
+    content: "";
+    @apply ml-4 h-px bg-portfolio-backgroundLight flex-grow;
+  }
+
+  .section-content {
+    @apply opacity-0;
+    animation: fade-in-up 0.5s ease-out forwards;
+    animation-play-state: paused;
+  }
+
+  .section-content.is-visible {
+    animation-play-state: running;
+  }
+
+  .animated-link {
+    @apply relative inline-block text-portfolio-primary font-mono;
+  }
+
+  .animated-link::after {
+    content: '';
+    @apply absolute w-0 h-[1px] bg-portfolio-primary bottom-0 left-0 transition-all duration-300;
+  }
+
+  .animated-link:hover::after {
+    @apply w-full;
+  }
+
+  .nav-link {
+    @apply relative text-portfolio-slate hover:text-portfolio-primary transition-colors duration-200 py-2.5;
+  }
+
+  .nav-link.active {
+    @apply text-portfolio-primary;
+  }
+
+  .number {
+    @apply text-portfolio-primary font-mono mr-1;
+  }
+
+  .project-card {
+    @apply relative flex flex-col rounded-md overflow-hidden;
+    height: 300px;
+    background-color: #112240;
+    transition: transform 0.2s ease-in-out;
+  }
+
+  .project-card:hover {
+    transform: translateY(-5px);
+  }
+
+  .hover-effect {
+    @apply transition-all duration-300 ease-in-out;
+  }
+
+  .hover-effect:hover {
+    @apply text-portfolio-primary;
+  }
+
+  .social-icon {
+    @apply text-portfolio-slate hover:text-portfolio-primary transform hover:-translate-y-1 transition-all duration-200;
+  }
+
+  .nav-blur {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  /* Prevent content from shifting when scrollbar appears */
+  html {
+    @apply overflow-y-scroll;
+  }
+
+  @keyframes fadeUp {
+    0% {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .fade-up {
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .delay-100 {
+    animation-delay: 100ms;
+  }
+  .delay-200 {
+    animation-delay: 200ms;
+  }
+  .delay-300 {
+    animation-delay: 300ms;
+  }
+  .delay-400 {
+    animation-delay: 400ms;
+  }
+  .delay-500 {
+    animation-delay: 500ms;
   }
 }
