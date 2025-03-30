@@ -7,7 +7,7 @@ const Footer = () => {
     { icon: Github, url: 'https://github.com/net2coder', label: 'GitHub' },
     { icon: Linkedin, url: 'https://linkedin.com/in/net2coder', label: 'LinkedIn' },
     { icon: Twitter, url: 'https://twitter.com/net2coder', label: 'Twitter' },
-    { icon: Instagram, url: 'https://instagram.com/net2coder', label: 'Instagram' },
+    { icon: Instagram, url: 'https://instagram.com/alok___kushwaha', label: 'Instagram' },
     { icon: Codepen, url: 'https://codepen.io/net2coder', label: 'CodePen' }
   ];
 
