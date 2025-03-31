@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
 const Hero = () => {
@@ -66,7 +67,7 @@ const Hero = () => {
           style={{ transitionDelay: '500ms' }}
           asChild
         >
-          <a href="#projects">Check out my work!</a>
+          <Link to="/projects">Check out my work!</Link>
         </Button>
       </div>
     </section>

@@ -1,20 +1,21 @@
 
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
 const navLinks = [
-  { name: '01. About', href: '#about' },
-  { name: '02. Experience', href: '#experience' },
-  { name: '03. Projects', href: '#projects' },
-  { name: '04. Contact', href: '#contact' }
+  { name: '01. About', href: '/about' },
+  { name: '02. Experience', href: '/experience' },
+  { name: '03. Projects', href: '/projects' },
+  { name: '04. Contact', href: '/contact' }
 ];
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const location = useLocation();
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -36,6 +37,12 @@ const Header = () => {
     };
   }, []);
 
+  useEffect(() => {
+    if (isMenuOpen) {
+      setIsMenuOpen(false);
+    }
+  }, [location]);
+
   return (
     <header 
       className={cn('fixed top-0 w-full z-50 py-4 px-6 md:px-10 lg:px-12 transition-all duration-300',
@@ -53,14 +60,17 @@ const Header = () => {
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center space-x-8">
           {navLinks.map((link, index) => (
-            <a 
+            <Link 
               key={index}
-              href={link.href} 
-              className="nav-link font-mono text-sm"
+              to={link.href} 
+              className={cn(
+                "nav-link font-mono text-sm",
+                location.pathname === link.href && "text-portfolio-primary"
+              )}
             >
               <span className="mr-1">{link.name.split('.')[0]}.</span>
               <span>{link.name.split('.')[1]}</span>
-            </a>
+            </Link>
           ))}
           <Button
             className="bg-transparent hover:bg-transparent text-portfolio-primary border border-portfolio-primary hover:shadow-[4px_4px_0px_0px_rgba(100,255,218,0.15)] transition duration-200 rounded px-4 py-2 text-sm"
@@ -88,15 +98,18 @@ const Header = () => {
       >
         <nav className="flex flex-col space-y-6 items-center">
           {navLinks.map((link, index) => (
-            <a 
+            <Link 
               key={index}
-              href={link.href} 
-              className="nav-link font-mono text-lg"
+              to={link.href} 
+              className={cn(
+                "nav-link font-mono text-lg",
+                location.pathname === link.href && "text-portfolio-primary"
+              )}
               onClick={() => setIsMenuOpen(false)}
             >
               <span className="text-portfolio-primary">{link.name.split('.')[0]}.</span>
               <span className="ml-1">{link.name.split('.')[1]}</span>
-            </a>
+            </Link>
           ))}
           <Button
             className="mt-4 bg-transparent hover:bg-transparent text-portfolio-primary border border-portfolio-primary rounded px-6 py-3 text-base w-full"

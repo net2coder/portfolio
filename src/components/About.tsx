@@ -33,7 +33,7 @@ const About = () => {
   }, []);
 
   return (
-    <section id="about" ref={sectionRef} className="py-20 px-6 md:px-16 lg:px-24">
+    <section ref={sectionRef} className="min-h-screen py-20 px-6 md:px-16 lg:px-24 pt-32">
       <h2 className="section-heading">
         <span className="number">01.</span> About Me
       </h2>

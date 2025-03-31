@@ -28,7 +28,7 @@ const Contact = () => {
   }, []);
 
   return (
-    <section id="contact" ref={sectionRef} className="py-20 px-6 md:px-16 lg:px-24 text-center">
+    <section ref={sectionRef} className="min-h-screen py-20 px-6 md:px-16 lg:px-24 pt-32 flex items-center">
       <div 
         className={cn(
           "max-w-2xl mx-auto opacity-0 transform translate-y-8 transition-all duration-500",

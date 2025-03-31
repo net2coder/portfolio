@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef, useState } from 'react';
 import { ExternalLink, Github, Folder } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -91,7 +92,7 @@ const Projects = () => {
   }, []);
 
   return (
-    <section id="projects" ref={sectionRef} className="py-20 px-6 md:px-16 lg:px-24">
+    <section ref={sectionRef} className="min-h-screen py-20 px-6 md:px-16 lg:px-24 pt-32">
       <h2 className="section-heading">
         <span className="number">03.</span> Some Things I've Built
       </h2>
