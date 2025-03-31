@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
@@ -9,7 +8,8 @@ const navLinks = [
   { name: '01. About', href: '/about' },
   { name: '02. Experience', href: '/experience' },
   { name: '03. Projects', href: '/projects' },
-  { name: '04. Contact', href: '/contact' }
+  { name: '04. Contact', href: '/contact' },
+  { name: '05. Portfolio', href: '/portfolio' }
 ];
 
 const Header = () => {
