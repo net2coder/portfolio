@@ -123,7 +123,7 @@ const ProjectsOverview = () => {
               </div>
               <Button 
                 variant="outline" 
-                className="border-[#7E69AB] text-[#7E69AB] hover:bg-[#7E69AB]/10 transition-colors duration-200" 
+                className="border-portfolio-primary text-portfolio-primary hover:bg-portfolio-primary/10" 
                 asChild
               >
                 <Link to={`/project/${project.id}`}>Details</Link>
@@ -135,7 +135,7 @@ const ProjectsOverview = () => {
 
       <div className="mt-10 text-center">
         <Button 
-          className="bg-transparent hover:bg-transparent text-[#7E69AB] border border-[#7E69AB] hover:shadow-[4px_4px_0px_0px_rgba(126,105,171,0.15)] transition duration-200 rounded px-6 py-3"
+          className="bg-transparent hover:bg-transparent text-portfolio-primary border border-portfolio-primary hover:shadow-[4px_4px_0px_0px_rgba(100,255,218,0.15)] transition duration-200 rounded px-6 py-3"
           asChild
         >
           <Link to="/projects">View All Projects</Link>
