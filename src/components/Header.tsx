@@ -4,6 +4,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import ThemeToggle from './ThemeToggle';
+import LanguageSelector from './LanguageSelector';
 
 const navLinks = [
   { name: '01. Portfolio', href: '/portfolio' },
@@ -59,7 +61,7 @@ const Header = () => {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center space-x-8">
+        <nav className="hidden md:flex items-center space-x-4">
           {navLinks.map((link, index) => (
             <Link 
               key={index}
@@ -73,21 +75,29 @@ const Header = () => {
               <span>{link.name.split('.')[1]}</span>
             </Link>
           ))}
-          <Button
-            className="bg-transparent hover:bg-transparent text-portfolio-primary border border-portfolio-primary hover:shadow-[4px_4px_0px_0px_rgba(100,255,218,0.15)] transition duration-200 rounded px-4 py-2 text-sm"
-            asChild
-          >
-            <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
-          </Button>
+          
+          <div className="flex items-center ml-4 space-x-2">
+            <ThemeToggle />
+            <LanguageSelector />
+            <Button
+              className="bg-transparent hover:bg-transparent text-portfolio-primary border border-portfolio-primary hover:shadow-[4px_4px_0px_0px_rgba(100,255,218,0.15)] transition duration-200 rounded px-4 py-2 text-sm ml-4"
+              asChild
+            >
+              <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
+            </Button>
+          </div>
         </nav>
 
         {/* Mobile Navigation Toggle */}
-        <button 
-          className="md:hidden text-portfolio-primary" 
-          onClick={toggleMenu}
-        >
-          {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
+        <div className="md:hidden flex items-center">
+          <ThemeToggle />
+          <button 
+            className="ml-4 text-portfolio-primary" 
+            onClick={toggleMenu}
+          >
+            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Navigation Menu */}
@@ -112,6 +122,11 @@ const Header = () => {
               <span className="ml-1">{link.name.split('.')[1]}</span>
             </Link>
           ))}
+          
+          <div className="flex items-center space-x-4 mt-4">
+            <LanguageSelector />
+          </div>
+          
           <Button
             className="mt-4 bg-transparent hover:bg-transparent text-portfolio-primary border border-portfolio-primary rounded px-6 py-3 text-base w-full"
             asChild

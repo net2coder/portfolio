@@ -78,14 +78,20 @@ const ProjectsOverview = () => {
             className="bg-portfolio-backgroundLight border-portfolio-backgroundLight hover:shadow-xl transition-all duration-300 hover:-translate-y-2 h-full flex flex-col"
           >
             <div className="aspect-video w-full overflow-hidden">
-              <img 
-                src={project.image} 
-                alt={project.title} 
-                className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-              />
+              <Link to={`/project/${project.id}`}>
+                <img 
+                  src={project.image} 
+                  alt={project.title} 
+                  className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                />
+              </Link>
             </div>
             <CardHeader>
-              <CardTitle className="text-portfolio-white">{project.title}</CardTitle>
+              <CardTitle className="text-portfolio-white">
+                <Link to={`/project/${project.id}`} className="hover:text-portfolio-primary transition-colors">
+                  {project.title}
+                </Link>
+              </CardTitle>
             </CardHeader>
             <CardContent className="flex-grow">
               <CardDescription className="text-portfolio-slate text-sm">
@@ -116,7 +122,7 @@ const ProjectsOverview = () => {
                 </Button>
               </div>
               <Button variant="outline" className="border-portfolio-primary text-portfolio-primary hover:bg-portfolio-primary/10" asChild>
-                <Link to={`/projects`}>See More</Link>
+                <Link to={`/project/${project.id}`}>Details</Link>
               </Button>
             </CardFooter>
           </Card>

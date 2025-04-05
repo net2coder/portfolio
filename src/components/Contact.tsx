@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import ContactForm from './ContactForm';
 
 const Contact = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -31,24 +32,57 @@ const Contact = () => {
     <section ref={sectionRef} className="min-h-screen py-20 px-6 md:px-16 lg:px-24 pt-32 flex items-center">
       <div 
         className={cn(
-          "max-w-2xl mx-auto opacity-0 transform translate-y-8 transition-all duration-500",
+          "max-w-4xl mx-auto w-full opacity-0 transform translate-y-8 transition-all duration-500",
           isVisible && "opacity-100 translate-y-0"
         )}
       >
-        <p className="font-mono text-portfolio-primary mb-4">04. What's Next?</p>
-        <h2 className="text-3xl md:text-4xl font-bold text-portfolio-white mb-6">Get In Touch</h2>
+        <div className="text-center mb-12">
+          <p className="font-mono text-portfolio-primary mb-4">04. What's Next?</p>
+          <h2 className="text-3xl md:text-4xl font-bold text-portfolio-white mb-6">Get In Touch</h2>
+          
+          <p className="text-lg text-portfolio-slate max-w-2xl mx-auto mb-10">
+            I'm currently looking for new opportunities. Whether you have a question or just want to say hi, 
+            I'll try my best to get back to you!
+          </p>
+        </div>
         
-        <p className="text-lg text-portfolio-slate mb-10">
-          I'm currently looking for new opportunities. Whether you have a question or just want to say hi, 
-          I'll do my best to get back to you!
-        </p>
-        
-        <Button 
-          className="bg-transparent hover:bg-transparent text-portfolio-primary border border-portfolio-primary hover:shadow-[4px_4px_0px_0px_rgba(100,255,218,0.15)] transition duration-200 rounded px-8 py-4 text-base font-mono"
-          asChild
-        >
-          <a href="mailto:hello@net2coder.dev">Say Hello</a>
-        </Button>
+        <div className="flex flex-col md:flex-row gap-12">
+          <div className="md:w-1/2">
+            <ContactForm />
+          </div>
+          
+          <div className="md:w-1/2 flex flex-col justify-center">
+            <div className="bg-portfolio-backgroundLight p-6 rounded-lg shadow-lg">
+              <h3 className="text-xl font-bold text-portfolio-white mb-4">Contact Information</h3>
+              
+              <div className="space-y-4">
+                <div>
+                  <p className="font-mono text-portfolio-primary text-sm">Email</p>
+                  <p className="text-portfolio-slate">hello@net2coder.dev</p>
+                </div>
+                
+                <div>
+                  <p className="font-mono text-portfolio-primary text-sm">Location</p>
+                  <p className="text-portfolio-slate">New Delhi, India</p>
+                </div>
+                
+                <div>
+                  <p className="font-mono text-portfolio-primary text-sm">Availability</p>
+                  <p className="text-portfolio-slate">Open to freelance and full-time opportunities</p>
+                </div>
+              </div>
+              
+              <div className="mt-8">
+                <Button 
+                  className="bg-transparent hover:bg-transparent text-portfolio-primary border border-portfolio-primary hover:shadow-[4px_4px_0px_0px_rgba(100,255,218,0.15)] transition duration-200 rounded px-8 py-4 text-base font-mono w-full"
+                  asChild
+                >
+                  <a href="mailto:hello@net2coder.dev">Email Me Directly</a>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
