@@ -8,6 +8,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 
 const Hero = () => {
   const [isVisible, setIsVisible] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -80,15 +81,33 @@ const Hero = () => {
             isVisible && "opacity-100 translate-y-0"
           )}
           style={{ transitionDelay: '600ms' }}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
         >
-          <div className="blob-shape relative w-full">
-            <div className="aspect-square overflow-hidden rounded-[30%_70%_70%_30%_/_30%_30%_70%_70%] bg-portfolio-backgroundLight border-2 border-portfolio-primary/20 shadow-xl shadow-portfolio-primary/10">
+          <div 
+            className={cn(
+              "blob-shape relative w-full transition-all duration-500",
+              isHovered && "scale-105"
+            )}
+          >
+            <div 
+              className={cn(
+                "aspect-square overflow-hidden rounded-[30%_70%_70%_30%_/_30%_30%_70%_70%] bg-portfolio-backgroundLight border-2 border-portfolio-primary/20 shadow-xl shadow-portfolio-primary/10 transition-all duration-500",
+                isHovered && "border-portfolio-primary/40 shadow-portfolio-primary/20"
+              )}
+              style={{
+                animation: isVisible ? "blobAnimation 8s infinite alternate" : "none"
+              }}
+            >
               <AspectRatio ratio={1}>
                 <Avatar className="w-full h-full rounded-none">
                   <AvatarImage 
-                    src="/lovable-uploads/1e8b3169-7674-40fd-9e28-9801dbd54fe8.png" 
+                    src="https://github.com/net2coder.png" 
                     alt="Alok Kumar" 
-                    className="object-cover w-full h-full"
+                    className={cn(
+                      "object-cover w-full h-full transition-all duration-500",
+                      isHovered && "scale-105"
+                    )}
                   />
                   <AvatarFallback className="w-full h-full bg-portfolio-backgroundLight text-portfolio-primary text-4xl">
                     AK
@@ -96,7 +115,15 @@ const Hero = () => {
                 </Avatar>
               </AspectRatio>
             </div>
-            <div className="absolute inset-0 rounded-[30%_70%_70%_30%_/_30%_30%_70%_70%] border-2 border-portfolio-primary/30 -z-10 translate-x-4 translate-y-4 opacity-50"></div>
+            <div 
+              className={cn(
+                "absolute inset-0 rounded-[30%_70%_70%_30%_/_30%_30%_70%_70%] border-2 border-portfolio-primary/30 -z-10 transition-all duration-500",
+                isHovered ? "translate-x-5 translate-y-5 opacity-60" : "translate-x-4 translate-y-4 opacity-50"
+              )}
+              style={{
+                animation: isVisible ? "blobShadowAnimation 6s infinite alternate" : "none"
+              }}
+            ></div>
           </div>
         </div>
       </div>
