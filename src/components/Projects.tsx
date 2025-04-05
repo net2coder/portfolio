@@ -10,7 +10,7 @@ const featuredProjects = [
     technologies: ["React", "Node.js", "Express", "MongoDB", "Stripe"],
     github: "https://github.com/net2coder/ecommerce-platform",
     external: "https://ecommerce-demo.net2coder.dev",
-    image: "https://images.unsplash.com/photo-1649972904349-6e44c42644a7?auto=format&fit=crop&w=800&q=60"
+    image: "https://images.unsplash.com/photo-1633174524827-db00a6b7bc74?auto=format&fit=crop&w=800&q=60"
   },
   {
     title: "Project Management Dashboard",
@@ -18,7 +18,7 @@ const featuredProjects = [
     technologies: ["Next.js", "TypeScript", "GraphQL", "PostgreSQL", "Docker"],
     github: "https://github.com/net2coder/project-dashboard",
     external: "https://pm-dashboard.net2coder.dev",
-    image: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&w=800&q=60"
+    image: "https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=800&q=60"
   }
 ];
 

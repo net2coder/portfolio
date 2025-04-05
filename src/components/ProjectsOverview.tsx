@@ -12,7 +12,7 @@ const featuredProjects = [
     id: 1,
     title: "E-commerce Platform",
     description: "A full-featured e-commerce platform with product search, cart management, and payment processing.",
-    image: "https://images.unsplash.com/photo-1649972904349-6e44c42644a7?auto=format&fit=crop&w=800&q=60",
+    image: "https://images.unsplash.com/photo-1633174524827-db00a6b7bc74?auto=format&fit=crop&w=800&q=60",
     github: "https://github.com/net2coder/ecommerce-platform",
     demo: "https://ecommerce-demo.net2coder.dev"
   },
@@ -20,7 +20,7 @@ const featuredProjects = [
     id: 2,
     title: "Project Management Dashboard",
     description: "A comprehensive project management tool with Kanban boards, Gantt charts, and team collaboration tools.",
-    image: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&w=800&q=60",
+    image: "https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=800&q=60",
     github: "https://github.com/net2coder/project-dashboard",
     demo: "https://pm-dashboard.net2coder.dev"
   },
@@ -28,7 +28,7 @@ const featuredProjects = [
     id: 3,
     title: "Weather App",
     description: "A React-based weather application that provides current weather and forecasts using the OpenWeatherMap API.",
-    image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=60",
+    image: "https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?auto=format&fit=crop&w=800&q=60",
     github: "https://github.com/net2coder/weather-app",
     demo: "https://weather.net2coder.dev"
   },
@@ -36,7 +36,7 @@ const featuredProjects = [
     id: 4,
     title: "Blog Platform",
     description: "A blogging platform with rich text editing, comments, likes, and user profiles.",
-    image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=60",
+    image: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=800&q=60",
     github: "https://github.com/net2coder/blog-platform",
     demo: "https://blog.net2coder.dev"
   }
