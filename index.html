@@ -16,6 +16,14 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@net2coder" />
     <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+    
+    <script>
+      // Check for theme preference
+      const theme = localStorage.getItem('portfolio-theme') || 
+        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.classList.add(theme);
+      document.documentElement.classList.add(theme + '-theme');
+    </script>
   </head>
 
   <body>

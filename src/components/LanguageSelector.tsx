@@ -3,34 +3,20 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Globe } from 'lucide-react';
 import { cn } from '@/lib/utils';
-
-interface Language {
-  code: string;
-  name: string;
-  flag: string;
-}
-
-const languages: Language[] = [
-  { code: 'en', name: 'English', flag: '🇺🇸' },
-  { code: 'es', name: 'Español', flag: '🇪🇸' },
-  { code: 'fr', name: 'Français', flag: '🇫🇷' },
-  { code: 'de', name: 'Deutsch', flag: '🇩🇪' },
-  { code: 'hi', name: 'हिन्दी', flag: '🇮🇳' }
-];
+import { useLanguage, languages } from '@/contexts/LanguageContext';
 
 const LanguageSelector: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedLanguage, setSelectedLanguage] = useState<Language>(languages[0]);
+  const { language, setLanguage } = useLanguage();
   
   const toggleDropdown = () => setIsOpen(!isOpen);
   
-  const selectLanguage = (language: Language) => {
-    setSelectedLanguage(language);
+  const selectLanguage = (selectedLang: typeof language) => {
+    setLanguage(selectedLang);
     setIsOpen(false);
     
-    // In a real application, you would handle language change here
-    // For now, we'll just log the selected language
-    console.log(`Language changed to: ${language.name} (${language.code})`);
+    // Log the selected language for debugging
+    console.log(`Language changed to: ${selectedLang.name} (${selectedLang.code})`);
   };
   
   return (
@@ -57,20 +43,20 @@ const LanguageSelector: React.FC = () => {
               <p className="text-xs font-mono text-portfolio-primary">Select Language</p>
             </div>
             
-            {languages.map((language) => (
+            {languages.map((lang) => (
               <button
-                key={language.code}
+                key={lang.code}
                 className={cn(
                   "flex items-center w-full px-3 py-2 text-sm hover:bg-portfolio-background/50",
-                  language.code === selectedLanguage.code
+                  lang.code === language.code
                     ? "text-portfolio-primary"
                     : "text-portfolio-slate"
                 )}
-                onClick={() => selectLanguage(language)}
+                onClick={() => selectLanguage(lang)}
               >
-                <span className="mr-2">{language.flag}</span>
-                {language.name}
-                {language.code === selectedLanguage.code && (
+                <span className="mr-2">{lang.flag}</span>
+                {lang.name}
+                {lang.code === language.code && (
                   <span className="ml-auto text-portfolio-primary">✓</span>
                 )}
               </button>

@@ -25,11 +25,15 @@ const ThemeToggle: React.FC = () => {
     const htmlElement = document.documentElement;
     
     if (theme === 'light') {
+      htmlElement.classList.remove('dark');
+      htmlElement.classList.add('light');
       htmlElement.classList.remove('dark-theme');
       htmlElement.classList.add('light-theme');
     } else {
-      htmlElement.classList.remove('light-theme');
+      htmlElement.classList.add('dark');
+      htmlElement.classList.remove('light');
       htmlElement.classList.add('dark-theme');
+      htmlElement.classList.remove('light-theme');
     }
     
     // Store preference
