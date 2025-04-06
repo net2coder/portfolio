@@ -11,7 +11,7 @@ const ThemeToggle: React.FC = () => {
   useEffect(() => {
     // Check if user has previously set theme
     const savedTheme = localStorage.getItem('portfolio-theme');
-    if (savedTheme) {
+    if (savedTheme && (savedTheme === 'light' || savedTheme === 'dark')) {
       setTheme(savedTheme as Theme);
     } else {
       // Check for system preference
@@ -38,6 +38,9 @@ const ThemeToggle: React.FC = () => {
     
     // Store preference
     localStorage.setItem('portfolio-theme', theme);
+    
+    // Debug log
+    console.log(`Theme set to: ${theme}`);
   }, [theme]);
   
   const toggleTheme = () => {
