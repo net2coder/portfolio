@@ -28,29 +28,10 @@ import { motion } from 'framer-motion';
 import { useAdmin } from '@/contexts/AdminContext';
 
 const AdminSidebar = () => {
-  const { logout } = useAdmin();
+  const { username, logout } = useAdmin();
   const { open, setOpen } = useSidebar();
   
   // Animation variants
-  const sidebarAnimation = {
-    expanded: {
-      width: "16rem",
-      transition: { 
-        duration: 0.3, 
-        ease: "easeInOut",
-        staggerChildren: 0.05,
-        delayChildren: 0.05
-      }
-    },
-    collapsed: {
-      width: "3rem",
-      transition: { 
-        duration: 0.3,
-        ease: "easeInOut" 
-      }
-    }
-  };
-
   const itemVariants = {
     expanded: { 
       opacity: 1, 
@@ -71,7 +52,7 @@ const AdminSidebar = () => {
   return (
     <Sidebar variant="inset" collapsible="icon">
       <SidebarHeader>
-        <div className="flex items-center justify-between px-4 py-2">
+        <div className="flex items-center justify-between px-4 py-3">
           {open && (
             <motion.div
               initial={{ opacity: 0, x: -20 }}
@@ -80,11 +61,11 @@ const AdminSidebar = () => {
               transition={{ duration: 0.3 }}
               className="flex items-center gap-2"
             >
-              <Palette className="text-primary" size={24} />
+              <Palette className="text-primary" size={26} />
               <span className="font-semibold gradient-text bg-gradient-to-r from-primary to-purple-400 bg-clip-text text-transparent">Portfolio Admin</span>
             </motion.div>
           )}
-          {!open && <Palette className="text-primary mx-auto" size={24} />}
+          {!open && <Palette className="text-primary mx-auto" size={26} />}
           <Button
             variant="ghost"
             size="icon"
@@ -96,18 +77,34 @@ const AdminSidebar = () => {
               animate={{ rotate: open ? 0 : 180 }}
               transition={{ duration: 0.3 }}
             >
-              {open ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
+              {open ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
             </motion.div>
           </Button>
         </div>
+        {open && username && (
+          <motion.div 
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="px-4 pb-3 pt-1"
+          >
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-medium">
+                {username.charAt(0).toUpperCase()}
+              </div>
+              <div className="truncate">
+                <p className="text-sm font-medium">{username}</p>
+                <p className="text-xs text-muted-foreground">Administrator</p>
+              </div>
+            </div>
+          </motion.div>
+        )}
       </SidebarHeader>
       
-      <SidebarContent>
+      <SidebarContent className="no-scrollbar">
         <SidebarMenu>
           <motion.div 
             initial="initial"
             animate={open ? "expanded" : "collapsed"}
-            variants={sidebarAnimation}
           >
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Projects">
@@ -118,7 +115,7 @@ const AdminSidebar = () => {
                   }
                   end
                 >
-                  <LayoutDashboard size={20} />
+                  <LayoutDashboard size={22} />
                   <motion.span variants={itemVariants}>Projects</motion.span>
                 </NavLink>
               </SidebarMenuButton>
@@ -132,7 +129,7 @@ const AdminSidebar = () => {
                     isActive ? "text-primary" : "text-muted-foreground hover:text-primary transition-colors duration-200"
                   }
                 >
-                  <PlusCircle size={20} />
+                  <PlusCircle size={22} />
                   <motion.span variants={itemVariants}>Add New Project</motion.span>
                 </NavLink>
               </SidebarMenuButton>
@@ -146,7 +143,7 @@ const AdminSidebar = () => {
                     isActive ? "text-primary" : "text-muted-foreground hover:text-primary transition-colors duration-200"
                   }
                 >
-                  <BookOpen size={20} />
+                  <BookOpen size={22} />
                   <motion.span variants={itemVariants}>Documentation</motion.span>
                 </NavLink>
               </SidebarMenuButton>
@@ -160,7 +157,7 @@ const AdminSidebar = () => {
                     isActive ? "text-primary" : "text-muted-foreground hover:text-primary transition-colors duration-200"
                   }
                 >
-                  <MessageSquarePlus size={20} />
+                  <MessageSquarePlus size={22} />
                   <motion.span variants={itemVariants}>Messages</motion.span>
                 </NavLink>
               </SidebarMenuButton>
@@ -174,7 +171,7 @@ const AdminSidebar = () => {
                     isActive ? "text-primary" : "text-muted-foreground hover:text-primary transition-colors duration-200"
                   }
                 >
-                  <User size={20} />
+                  <User size={22} />
                   <motion.span variants={itemVariants}>Profile</motion.span>
                 </NavLink>
               </SidebarMenuButton>
@@ -188,7 +185,7 @@ const AdminSidebar = () => {
                     isActive ? "text-primary" : "text-muted-foreground hover:text-primary transition-colors duration-200"
                   }
                 >
-                  <Settings size={20} />
+                  <Settings size={22} />
                   <motion.span variants={itemVariants}>Settings</motion.span>
                 </NavLink>
               </SidebarMenuButton>
@@ -202,7 +199,7 @@ const AdminSidebar = () => {
                   rel="noopener noreferrer"
                   className="text-muted-foreground hover:text-primary transition-colors duration-200"
                 >
-                  <Github size={20} />
+                  <Github size={22} />
                   <motion.span variants={itemVariants}>GitHub</motion.span>
                 </a>
               </SidebarMenuButton>
@@ -218,7 +215,7 @@ const AdminSidebar = () => {
             className="w-full justify-start gap-2 bg-transparent border-border hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/30 transition-colors"
             onClick={logout}
           >
-            <LogOut size={18} />
+            <LogOut size={20} />
             <span>Logout</span>
           </Button>
         </div>

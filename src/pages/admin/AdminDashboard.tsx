@@ -8,6 +8,9 @@ import ProjectsManager from '@/components/admin/ProjectsManager';
 import CreateProject from '@/components/admin/CreateProject';
 import EditProject from '@/components/admin/EditProject';
 import Settings from '@/pages/admin/Settings';
+import Documentation from '@/pages/admin/Documentation';
+import Messages from '@/pages/admin/Messages';
+import Profile from '@/pages/admin/Profile';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Toaster } from 'sonner';
@@ -61,6 +64,9 @@ const AdminDashboard = () => {
                 <Route path="/create" element={<CreateProject />} />
                 <Route path="/edit/:id" element={<EditProject />} />
                 <Route path="/settings" element={<Settings />} />
+                <Route path="/docs" element={<Documentation />} />
+                <Route path="/messages" element={<Messages />} />
+                <Route path="/profile" element={<Profile />} />
                 <Route path="*" element={<Navigate to="/admin" replace />} />
               </Routes>
             </AnimatePresence>
