@@ -111,13 +111,23 @@ export default {
 					'100%': {
 						opacity: '1'
 					}
-				}
+				},
+				'pulse-scale': {
+					'0%, 100%': { transform: 'scale(1)' },
+					'50%': { transform: 'scale(1.05)' },
+				},
+				'shimmer': {
+					'0%': { backgroundPosition: '-200% 0' },
+					'100%': { backgroundPosition: '200% 0' },
+				},
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
 				'accordion-up': 'accordion-up 0.2s ease-out',
 				'fade-in-up': 'fade-in-up 0.5s ease-out forwards',
-				'fade-in': 'fade-in 0.5s ease-out forwards'
+				'fade-in': 'fade-in 0.5s ease-out forwards',
+				'pulse-scale': 'pulse-scale 2s ease-in-out infinite',
+				'shimmer': 'shimmer 2s infinite linear',
 			},
 			fontFamily: {
 				sans: ['Inter', 'sans-serif'],
