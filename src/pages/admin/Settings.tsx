@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { 
@@ -16,7 +15,8 @@ import {
   CloudCog,
   MonitorSmartphone,
   Share2,
-  Palette
+  Palette,
+  Check
 } from 'lucide-react';
 import { 
   Card, 
