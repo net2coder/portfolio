@@ -6,7 +6,6 @@ export interface Project {
   title: string;
   description: string;
   technologies: string[];
-  tags: ProjectTag[];
   github?: string;
   external?: string;
   image?: string;
@@ -20,7 +19,6 @@ export interface ProjectFormValues {
   title: string;
   description: string;
   technologies: string;
-  tags: string;
   github: string;
   external: string;
   image: string;

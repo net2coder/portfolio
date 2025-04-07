@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ArrowLeft, Edit2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import ProjectForm from './ProjectForm';
@@ -29,16 +29,12 @@ const EditProject = () => {
         if (projectData) {
           setProject(projectData);
         } else {
-          toast.error('Project not found', {
-            description: 'The project you are trying to edit could not be found.',
-          });
+          toast.error('Project not found');
           navigate('/admin');
         }
       } catch (error) {
         console.error('Failed to fetch project:', error);
-        toast.error('Failed to load project details', {
-          description: 'There was an error retrieving the project information.',
-        });
+        toast.error('Failed to load project details');
         navigate('/admin');
       } finally {
         setIsLoadingProject(false);
@@ -55,74 +51,30 @@ const EditProject = () => {
       
       const projectId = parseInt(id, 10);
       await updateProject(projectId, data);
-      toast.success('Project updated successfully!', {
-        description: `Changes to "${data.title}" have been saved.`,
-        action: {
-          label: "View Projects",
-          onClick: () => navigate('/admin'),
-        },
-      });
+      toast.success('Project updated successfully!');
       navigate('/admin');
     } catch (error) {
       console.error('Failed to update project:', error);
-      toast.error('Failed to update project. Please try again.', {
-        description: 'There was an error processing your request.',
-      });
+      toast.error('Failed to update project. Please try again.');
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  // Animation variants
-  const pageAnimation = {
-    initial: { opacity: 0, y: 20 },
-    animate: { 
-      opacity: 1, 
-      y: 0,
-      transition: {
-        duration: 0.3,
-        ease: "easeOut"
-      }
-    },
-    exit: { 
-      opacity: 0,
-      transition: {
-        duration: 0.2
-      }
-    }
-  };
-
-  const skeletonAnimation = {
-    initial: { opacity: 0.5 },
-    animate: { 
-      opacity: [0.5, 1, 0.5], 
-      transition: {
-        repeat: Infinity,
-        duration: 1.5
-      }
     }
   };
   
   return (
     <motion.div
-      initial="initial"
-      animate="animate"
-      exit="exit"
-      variants={pageAnimation}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.3 }}
       className="space-y-6"
     >
       <div className="flex items-center gap-4">
-        <Button 
-          variant="ghost" 
-          size="icon" 
-          onClick={() => navigate('/admin')}
-          className="hover:bg-primary/10 hover:text-primary transition-colors"
-        >
+        <Button variant="ghost" size="icon" onClick={() => navigate('/admin')}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <Edit2 className="h-5 w-5 text-primary" />
+          <h1 className="text-2xl font-bold tracking-tight">
             {isLoadingProject ? (
               <Skeleton className="h-8 w-52" />
             ) : (
@@ -140,21 +92,10 @@ const EditProject = () => {
       </div>
       
       {isLoadingProject ? (
-        <motion.div 
-          variants={skeletonAnimation}
-          initial="initial"
-          animate="animate"
-          className="space-y-4"
-        >
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-40 w-full" />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Skeleton className="h-14 w-full" />
-            <Skeleton className="h-14 w-full" />
-          </div>
-          <Skeleton className="h-14 w-full" />
+        <div className="space-y-4">
+          <Skeleton className="h-64 w-full" />
           <Skeleton className="h-10 w-32 ml-auto" />
-        </motion.div>
+        </div>
       ) : (
         <ProjectForm 
           initialValues={project || undefined} 

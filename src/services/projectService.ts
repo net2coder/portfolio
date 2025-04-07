@@ -8,7 +8,6 @@ const initialProjects: Project[] = [
     title: "E-commerce Platform",
     description: "A full-featured e-commerce platform built with React, Node.js, and MongoDB. Includes features like product search, filtering, cart management, user authentication, and payment processing.",
     technologies: ["React", "Node.js", "Express", "MongoDB", "Stripe"],
-    tags: ["ecommerce", "fullstack", "web"], // Added tags array
     github: "https://github.com/net2coder/ecommerce-platform",
     external: "https://ecommerce-demo.net2coder.dev",
     image: "https://images.unsplash.com/photo-1633174524827-db00a6b7bc74?auto=format&fit=crop&w=800&q=60",
@@ -22,7 +21,6 @@ const initialProjects: Project[] = [
     title: "Project Management Dashboard",
     description: "A comprehensive project management tool that helps teams track tasks, deadlines, and resources. Features include Kanban boards, Gantt charts, time tracking, and team collaboration tools.",
     technologies: ["Next.js", "TypeScript", "GraphQL", "PostgreSQL", "Docker"],
-    tags: ["dashboard", "management", "saas"], // Added tags array
     github: "https://github.com/net2coder/project-dashboard",
     external: "https://pm-dashboard.net2coder.dev",
     image: "https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=800&q=60",
@@ -71,18 +69,11 @@ export const createProject = (projectData: ProjectFormValues): Project => {
     .map(tech => tech.trim())
     .filter(tech => tech.length > 0);
   
-  // Format tags as array
-  const tagsArray = projectData.tags
-    .split(',')
-    .map(tag => tag.trim())
-    .filter(tag => tag.length > 0);
-  
   // Create the new project
   const newProject: Project = {
     id: newId,
     ...projectData,
     technologies: technologiesArray,
-    tags: tagsArray, // Convert tags string to array
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
@@ -108,18 +99,11 @@ export const updateProject = (id: number, projectData: ProjectFormValues): Proje
     .map(tech => tech.trim())
     .filter(tech => tech.length > 0);
   
-  // Format tags as array
-  const tagsArray = projectData.tags
-    .split(',')
-    .map(tag => tag.trim())
-    .filter(tag => tag.length > 0);
-  
   // Update the project
   const updatedProject: Project = {
     ...projects[projectIndex],
     ...projectData,
     technologies: technologiesArray,
-    tags: tagsArray, // Convert tags string to array
     updatedAt: new Date().toISOString(),
   };
   
