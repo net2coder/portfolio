@@ -27,7 +27,7 @@ import {
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ProjectFormValues, Project } from '@/models/Project';
-import { Github, ExternalLink, FileImage, Hash, Sparkles, Code, Tag } from 'lucide-react';
+import { Github, ExternalLink, FileImage, Hash, Sparkles, Code, Tag, BookText, ListChecks, Puzzle } from 'lucide-react';
 
 // Define form schema
 const projectSchema = z.object({
@@ -40,6 +40,10 @@ const projectSchema = z.object({
   image: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   category: z.string().min(1, 'Category is required'),
   featured: z.boolean().default(false),
+  longDescription: z.string().optional(),
+  features: z.string().optional(),
+  challenges: z.string().optional(),
+  solutions: z.string().optional(),
 });
 
 interface ProjectFormProps {
@@ -62,6 +66,10 @@ const ProjectForm = ({ initialValues, onSubmit, isLoading }: ProjectFormProps) =
     image: '',
     category: 'Frontend',
     featured: false,
+    longDescription: '',
+    features: '',
+    challenges: '',
+    solutions: '',
   };
   
   // Initialize form
@@ -83,9 +91,25 @@ const ProjectForm = ({ initialValues, onSubmit, isLoading }: ProjectFormProps) =
         image: initialValues.image || '',
         category: initialValues.category,
         featured: initialValues.featured,
+        longDescription: initialValues.longDescription || '',
+        features: initialValues.features?.join('|') || '',
+        challenges: initialValues.challenges?.join('|') || '',
+        solutions: initialValues.solutions?.join('|') || '',
       });
     }
   }, [initialValues, form]);
+
+  // Format array strings for display
+  const formatArrayText = (value: string | undefined) => {
+    if (!value) return '';
+    return value.split('|').join('\n');
+  };
+  
+  // Parse display text to array string
+  const parseArrayText = (value: string): string => {
+    if (!value) return '';
+    return value.split('\n').filter(line => line.trim()).join('|');
+  };
 
   // Animation variants
   const formAnimation = {
@@ -109,6 +133,12 @@ const ProjectForm = ({ initialValues, onSubmit, isLoading }: ProjectFormProps) =
         damping: 20
       }
     }
+  };
+
+  // Handle textarea changes for array fields
+  const handleArrayTextChange = (field: any, e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const value = parseArrayText(e.target.value);
+    field.onChange(value);
   };
   
   return (
@@ -152,15 +182,45 @@ const ProjectForm = ({ initialValues, onSubmit, isLoading }: ProjectFormProps) =
                       <FormItem>
                         <FormLabel className="flex items-center gap-2">
                           <FileImage className="h-4 w-4 text-primary" />
-                          Description
+                          Short Description
                         </FormLabel>
                         <FormControl>
                           <Textarea 
-                            placeholder="Enter project description"
+                            placeholder="Enter a brief project description"
+                            className="min-h-24 resize-none focus-visible:ring-primary"
+                            {...field} 
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          A concise summary that appears in project cards and lists (100-200 characters recommended)
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </motion.div>
+                
+                {/* Long Description Field */}
+                <motion.div variants={itemAnimation} className="md:col-span-2">
+                  <FormField
+                    control={form.control}
+                    name="longDescription"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="flex items-center gap-2">
+                          <BookText className="h-4 w-4 text-primary" />
+                          Detailed Description (optional)
+                        </FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Enter a comprehensive description of the project"
                             className="min-h-32 resize-none focus-visible:ring-primary"
                             {...field} 
                           />
                         </FormControl>
+                        <FormDescription>
+                          A full description that appears on the project details page
+                        </FormDescription>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -184,6 +244,83 @@ const ProjectForm = ({ initialValues, onSubmit, isLoading }: ProjectFormProps) =
                         <FormDescription>
                           Enter technologies separated by commas
                         </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </motion.div>
+
+                {/* Features Field */}
+                <motion.div variants={itemAnimation} className="md:col-span-2">
+                  <FormField
+                    control={form.control}
+                    name="features"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="flex items-center gap-2">
+                          <ListChecks className="h-4 w-4 text-primary" />
+                          Features (optional)
+                        </FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Enter project features (one per line)"
+                            className="min-h-24 resize-none focus-visible:ring-primary"
+                            value={formatArrayText(field.value)}
+                            onChange={(e) => handleArrayTextChange(field, e)}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          List key features of your project (one per line)
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </motion.div>
+
+                {/* Challenges & Solutions Fields */}
+                <motion.div variants={itemAnimation}>
+                  <FormField
+                    control={form.control}
+                    name="challenges"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="flex items-center gap-2">
+                          <Puzzle className="h-4 w-4 text-primary" />
+                          Challenges (optional)
+                        </FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Enter challenges faced (one per line)"
+                            className="min-h-24 resize-none focus-visible:ring-primary"
+                            value={formatArrayText(field.value)}
+                            onChange={(e) => handleArrayTextChange(field, e)}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </motion.div>
+
+                <motion.div variants={itemAnimation}>
+                  <FormField
+                    control={form.control}
+                    name="solutions"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="flex items-center gap-2">
+                          <Puzzle className="h-4 w-4 text-primary" />
+                          Solutions (optional)
+                        </FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Enter solutions implemented (one per line)"
+                            className="min-h-24 resize-none focus-visible:ring-primary"
+                            value={formatArrayText(field.value)}
+                            onChange={(e) => handleArrayTextChange(field, e)}
+                          />
+                        </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}

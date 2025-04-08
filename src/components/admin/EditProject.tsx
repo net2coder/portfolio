@@ -18,13 +18,12 @@ const EditProject = () => {
   const [isLoadingProject, setIsLoadingProject] = useState(true);
   
   useEffect(() => {
-    const fetchProject = () => {
+    const fetchProject = async () => {
       try {
         setIsLoadingProject(true);
         if (!id) return;
         
-        const projectId = parseInt(id, 10);
-        const projectData = getProjectById(projectId);
+        const projectData = await getProjectById(id);
         
         if (projectData) {
           setProject(projectData);
@@ -53,8 +52,7 @@ const EditProject = () => {
     try {
       if (!id) return;
       
-      const projectId = parseInt(id, 10);
-      await updateProject(projectId, data);
+      await updateProject(id, data);
       toast.success('Project updated successfully!', {
         description: `Changes to "${data.title}" have been saved.`,
         action: {
