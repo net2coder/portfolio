@@ -69,17 +69,17 @@ const ProjectsManager = () => {
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [showFeaturedOnly, setShowFeaturedOnly] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [projectToDelete, setProjectToDelete] = useState<number | null>(null);
+  const [projectToDelete, setProjectToDelete] = useState<string | null>(null);
   
   // Get unique categories
   const categories = ['all', ...Array.from(new Set(projects.map(project => project.category)))];
   
   // Load projects
   useEffect(() => {
-    const loadProjects = () => {
+    const loadProjects = async () => {
       try {
         setIsLoading(true);
-        const projectsData = getAllProjects();
+        const projectsData = await getAllProjects();
         setProjects(projectsData);
       } catch (error) {
         console.error('Failed to load projects:', error);
@@ -107,7 +107,7 @@ const ProjectsManager = () => {
   });
   
   // Handle project deletion
-  const confirmDeleteProject = (id: number) => {
+  const confirmDeleteProject = (id: string) => {
     setProjectToDelete(id);
   };
   
@@ -443,3 +443,4 @@ const ProjectsManager = () => {
 };
 
 export default ProjectsManager;
+
