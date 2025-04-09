@@ -2,7 +2,7 @@
 export type ProjectTag = string;
 
 export interface Project {
-  id: string; // Changed from number to string to match Firestore document IDs
+  id: string;
   title: string;
   description: string;
   technologies: string[];
@@ -18,6 +18,13 @@ export interface Project {
   features?: string[];
   challenges?: string[];
   solutions?: string[];
+  timeline?: string;
+  team?: string[];
+  clientName?: string;
+  clientIndustry?: string;
+  testimonial?: string;
+  videoUrl?: string;
+  galleryImages?: string[];
 }
 
 export interface ProjectFormValues {
@@ -34,4 +41,11 @@ export interface ProjectFormValues {
   features?: string;
   challenges?: string;
   solutions?: string;
+  timeline?: string;
+  team?: string;
+  clientName?: string;
+  clientIndustry?: string;
+  testimonial?: string;
+  videoUrl?: string;
+  galleryImages?: string;
 }

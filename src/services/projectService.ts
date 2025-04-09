@@ -1,5 +1,5 @@
 
-import { collection, doc, getDocs, getDoc, addDoc, updateDoc, deleteDoc, query, where, serverTimestamp, setDoc } from "firebase/firestore";
+import { collection, doc, getDocs, getDoc, addDoc, updateDoc, deleteDoc, query, where, orderBy, limit } from "firebase/firestore";
 import { db } from '@/firebase/config';
 import { Project, ProjectFormValues } from '@/models/Project';
 
@@ -93,7 +93,9 @@ export const initializeProjectsCollection = async (): Promise<void> => {
 export const getAllProjects = async (): Promise<Project[]> => {
   try {
     await initializeProjectsCollection();
-    const projectsSnapshot = await getDocs(collection(db, PROJECTS_COLLECTION));
+    const projectsQuery = query(collection(db, PROJECTS_COLLECTION), orderBy("updatedAt", "desc"));
+    const projectsSnapshot = await getDocs(projectsQuery);
+    
     return projectsSnapshot.docs.map(doc => ({
       id: doc.id,
       ...doc.data()
@@ -133,28 +135,22 @@ export const createProject = async (projectData: ProjectFormValues): Promise<Pro
       .map(tag => tag.trim())
       .filter(tag => tag.length > 0);
     
-    // Format features, challenges, and solutions as arrays if they exist
-    const featuresArray = projectData.features
-      ? projectData.features.split('|').map(item => item.trim()).filter(item => item.length > 0)
-      : [];
-      
-    const challengesArray = projectData.challenges
-      ? projectData.challenges.split('|').map(item => item.trim()).filter(item => item.length > 0)
-      : [];
-      
-    const solutionsArray = projectData.solutions
-      ? projectData.solutions.split('|').map(item => item.trim()).filter(item => item.length > 0)
-      : [];
+    // Process all array fields with | delimiter
+    const processPipeDelimitedField = (field?: string): string[] => {
+      return field ? field.split('|').map(item => item.trim()).filter(item => item.length > 0) : [];
+    };
     
-    // Create the new project
+    // Create the new project with all fields
     const timestamp = new Date().toISOString();
     const newProject = {
       ...projectData,
       technologies: technologiesArray,
       tags: tagsArray,
-      features: featuresArray,
-      challenges: challengesArray,
-      solutions: solutionsArray,
+      features: processPipeDelimitedField(projectData.features),
+      challenges: processPipeDelimitedField(projectData.challenges),
+      solutions: processPipeDelimitedField(projectData.solutions),
+      team: projectData.team ? processPipeDelimitedField(projectData.team) : undefined,
+      galleryImages: projectData.galleryImages ? processPipeDelimitedField(projectData.galleryImages) : undefined,
       createdAt: timestamp,
       updatedAt: timestamp,
     };
@@ -177,6 +173,11 @@ export const updateProject = async (id: string, projectData: ProjectFormValues):
   try {
     const projectRef = doc(db, PROJECTS_COLLECTION, id);
     
+    // Process array fields
+    const processPipeDelimitedField = (field?: string): string[] => {
+      return field ? field.split('|').map(item => item.trim()).filter(item => item.length > 0) : [];
+    };
+    
     // Format technologies as array
     const technologiesArray = projectData.technologies
       .split(',')
@@ -188,28 +189,17 @@ export const updateProject = async (id: string, projectData: ProjectFormValues):
       .split(',')
       .map(tag => tag.trim())
       .filter(tag => tag.length > 0);
-      
-    // Format features, challenges, and solutions as arrays if they exist
-    const featuresArray = projectData.features
-      ? projectData.features.split('|').map(item => item.trim()).filter(item => item.length > 0)
-      : [];
-      
-    const challengesArray = projectData.challenges
-      ? projectData.challenges.split('|').map(item => item.trim()).filter(item => item.length > 0)
-      : [];
-      
-    const solutionsArray = projectData.solutions
-      ? projectData.solutions.split('|').map(item => item.trim()).filter(item => item.length > 0)
-      : [];
     
-    // Update the project
+    // Update the project with all fields
     const updatedProject = {
       ...projectData,
       technologies: technologiesArray,
       tags: tagsArray,
-      features: featuresArray,
-      challenges: challengesArray,
-      solutions: solutionsArray,
+      features: processPipeDelimitedField(projectData.features),
+      challenges: processPipeDelimitedField(projectData.challenges),
+      solutions: processPipeDelimitedField(projectData.solutions),
+      team: projectData.team ? processPipeDelimitedField(projectData.team) : undefined,
+      galleryImages: projectData.galleryImages ? processPipeDelimitedField(projectData.galleryImages) : undefined,
       updatedAt: new Date().toISOString(),
     };
     
@@ -241,7 +231,8 @@ export const getFeaturedProjects = async (): Promise<Project[]> => {
     await initializeProjectsCollection();
     const q = query(
       collection(db, PROJECTS_COLLECTION),
-      where("featured", "==", true)
+      where("featured", "==", true),
+      orderBy("updatedAt", "desc")
     );
     const featuredSnapshot = await getDocs(q);
     return featuredSnapshot.docs.map(doc => ({
@@ -250,6 +241,68 @@ export const getFeaturedProjects = async (): Promise<Project[]> => {
     } as Project));
   } catch (error) {
     console.error('Error getting featured projects:', error);
+    throw error;
+  }
+};
+
+// Get projects by category
+export const getProjectsByCategory = async (category: string): Promise<Project[]> => {
+  try {
+    const q = query(
+      collection(db, PROJECTS_COLLECTION),
+      where("category", "==", category),
+      orderBy("updatedAt", "desc")
+    );
+    const projectsSnapshot = await getDocs(q);
+    return projectsSnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    } as Project));
+  } catch (error) {
+    console.error('Error getting projects by category:', error);
+    throw error;
+  }
+};
+
+// Search projects by term
+export const searchProjects = async (searchTerm: string): Promise<Project[]> => {
+  try {
+    // Note: Firestore doesn't support full-text search natively
+    // This is a simple implementation that fetches all projects and filters client-side
+    const projects = await getAllProjects();
+    
+    if (!searchTerm.trim()) return projects;
+    
+    const lowerCaseSearchTerm = searchTerm.toLowerCase();
+    
+    return projects.filter(project => 
+      project.title.toLowerCase().includes(lowerCaseSearchTerm) ||
+      project.description.toLowerCase().includes(lowerCaseSearchTerm) ||
+      (project.longDescription?.toLowerCase().includes(lowerCaseSearchTerm)) ||
+      project.technologies.some(tech => tech.toLowerCase().includes(lowerCaseSearchTerm)) ||
+      project.tags.some(tag => tag.toLowerCase().includes(lowerCaseSearchTerm))
+    );
+  } catch (error) {
+    console.error('Error searching projects:', error);
+    throw error;
+  }
+};
+
+// Get recent projects
+export const getRecentProjects = async (count: number = 4): Promise<Project[]> => {
+  try {
+    const q = query(
+      collection(db, PROJECTS_COLLECTION),
+      orderBy("createdAt", "desc"),
+      limit(count)
+    );
+    const projectsSnapshot = await getDocs(q);
+    return projectsSnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    } as Project));
+  } catch (error) {
+    console.error('Error getting recent projects:', error);
     throw error;
   }
 };
