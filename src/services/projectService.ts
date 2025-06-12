@@ -1,4 +1,3 @@
-
 import { collection, doc, getDocs, getDoc, addDoc, updateDoc, deleteDoc, query, where, orderBy, limit } from "firebase/firestore";
 import { db } from '@/firebase/config';
 import { Project, ProjectFormValues } from '@/models/Project';
@@ -131,9 +130,8 @@ export const createProject = async (projectData: ProjectFormValues): Promise<Pro
     
     // Format tags as array
     const tagsArray = projectData.tags
-      .split(',')
-      .map(tag => tag.trim())
-      .filter(tag => tag.length > 0);
+      ? projectData.tags.split(',').map(tag => tag.trim()).filter(tag => tag.length > 0)
+      : [];
     
     // Process all array fields with | delimiter
     const processPipeDelimitedField = (field?: string): string[] => {
@@ -153,6 +151,16 @@ export const createProject = async (projectData: ProjectFormValues): Promise<Pro
       galleryImages: projectData.galleryImages ? processPipeDelimitedField(projectData.galleryImages) : undefined,
       createdAt: timestamp,
       updatedAt: timestamp,
+      // Clean up empty string fields
+      github: projectData.github || undefined,
+      external: projectData.external || undefined,
+      image: projectData.image || undefined,
+      longDescription: projectData.longDescription || undefined,
+      timeline: projectData.timeline || undefined,
+      clientName: projectData.clientName || undefined,
+      clientIndustry: projectData.clientIndustry || undefined,
+      testimonial: projectData.testimonial || undefined,
+      videoUrl: projectData.videoUrl || undefined,
     };
     
     // Add to Firestore
@@ -186,9 +194,8 @@ export const updateProject = async (id: string, projectData: ProjectFormValues):
     
     // Format tags as array
     const tagsArray = projectData.tags
-      .split(',')
-      .map(tag => tag.trim())
-      .filter(tag => tag.length > 0);
+      ? projectData.tags.split(',').map(tag => tag.trim()).filter(tag => tag.length > 0)
+      : [];
     
     // Update the project with all fields
     const updatedProject = {
@@ -201,6 +208,16 @@ export const updateProject = async (id: string, projectData: ProjectFormValues):
       team: projectData.team ? processPipeDelimitedField(projectData.team) : undefined,
       galleryImages: projectData.galleryImages ? processPipeDelimitedField(projectData.galleryImages) : undefined,
       updatedAt: new Date().toISOString(),
+      // Clean up empty string fields
+      github: projectData.github || undefined,
+      external: projectData.external || undefined,
+      image: projectData.image || undefined,
+      longDescription: projectData.longDescription || undefined,
+      timeline: projectData.timeline || undefined,
+      clientName: projectData.clientName || undefined,
+      clientIndustry: projectData.clientIndustry || undefined,
+      testimonial: projectData.testimonial || undefined,
+      videoUrl: projectData.videoUrl || undefined,
     };
     
     await updateDoc(projectRef, updatedProject);
