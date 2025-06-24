@@ -67,7 +67,7 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* Mobile Social Links (existing functionality) */}
+        {/* Mobile Social Links */}
         <div className="flex md:hidden justify-center space-x-6 mb-8">
           {socialLinks.map((social, index) => (
             <a 
