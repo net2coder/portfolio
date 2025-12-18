@@ -14,7 +14,204 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      contact_messages: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          is_read: boolean
+          message: string
+          name: string
+          subject: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          is_read?: boolean
+          message: string
+          name: string
+          subject?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          is_read?: boolean
+          message?: string
+          name?: string
+          subject?: string | null
+        }
+        Relationships: []
+      }
+      experiences: {
+        Row: {
+          company: string
+          created_at: string
+          date_range: string
+          id: string
+          responsibilities: string[]
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          company: string
+          created_at?: string
+          date_range: string
+          id?: string
+          responsibilities?: string[]
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          company?: string
+          created_at?: string
+          date_range?: string
+          id?: string
+          responsibilities?: string[]
+          sort_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      projects: {
+        Row: {
+          category: string
+          challenges: string[] | null
+          client_industry: string | null
+          client_name: string | null
+          created_at: string
+          description: string
+          external: string | null
+          featured: boolean
+          features: string[] | null
+          gallery_images: string[] | null
+          github: string | null
+          id: string
+          image: string | null
+          long_description: string | null
+          solutions: string[] | null
+          sort_order: number
+          tags: string[]
+          team: string[] | null
+          technologies: string[]
+          testimonial: string | null
+          timeline: string | null
+          title: string
+          updated_at: string
+          video_url: string | null
+        }
+        Insert: {
+          category?: string
+          challenges?: string[] | null
+          client_industry?: string | null
+          client_name?: string | null
+          created_at?: string
+          description: string
+          external?: string | null
+          featured?: boolean
+          features?: string[] | null
+          gallery_images?: string[] | null
+          github?: string | null
+          id?: string
+          image?: string | null
+          long_description?: string | null
+          solutions?: string[] | null
+          sort_order?: number
+          tags?: string[]
+          team?: string[] | null
+          technologies?: string[]
+          testimonial?: string | null
+          timeline?: string | null
+          title: string
+          updated_at?: string
+          video_url?: string | null
+        }
+        Update: {
+          category?: string
+          challenges?: string[] | null
+          client_industry?: string | null
+          client_name?: string | null
+          created_at?: string
+          description?: string
+          external?: string | null
+          featured?: boolean
+          features?: string[] | null
+          gallery_images?: string[] | null
+          github?: string | null
+          id?: string
+          image?: string | null
+          long_description?: string | null
+          solutions?: string[] | null
+          sort_order?: number
+          tags?: string[]
+          team?: string[] | null
+          technologies?: string[]
+          testimonial?: string | null
+          timeline?: string | null
+          title?: string
+          updated_at?: string
+          video_url?: string | null
+        }
+        Relationships: []
+      }
+      site_content: {
+        Row: {
+          content: Json
+          created_at: string
+          id: string
+          section: string
+          updated_at: string
+        }
+        Insert: {
+          content?: Json
+          created_at?: string
+          id?: string
+          section: string
+          updated_at?: string
+        }
+        Update: {
+          content?: Json
+          created_at?: string
+          id?: string
+          section?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      skills: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          level: number
+          name: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          id?: string
+          level?: number
+          name: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          level?: number
+          name?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
