@@ -8,6 +8,8 @@ import ProjectsManager from '@/components/admin/ProjectsManager';
 import CreateProject from '@/components/admin/CreateProject';
 import EditProject from '@/components/admin/EditProject';
 import Settings from '@/pages/admin/Settings';
+import ContentManager from '@/pages/admin/ContentManager';
+import MessagesManager from '@/components/admin/MessagesManager';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Toaster } from 'sonner';
@@ -23,20 +25,13 @@ const AdminDashboard = () => {
   }, [isAuthenticated, navigate]);
   
   if (!isAuthenticated) {
-    return null; // Don't render anything if not authenticated
+    return null;
   }
   
-  // Page transition animations
   const pageVariants = {
-    initial: {
-      opacity: 0,
-    },
-    in: {
-      opacity: 1,
-    },
-    out: {
-      opacity: 0,
-    },
+    initial: { opacity: 0 },
+    in: { opacity: 1 },
+    out: { opacity: 0 },
   };
   
   return (
@@ -60,6 +55,8 @@ const AdminDashboard = () => {
                 <Route path="/" element={<ProjectsManager />} />
                 <Route path="/create" element={<CreateProject />} />
                 <Route path="/edit/:id" element={<EditProject />} />
+                <Route path="/content" element={<ContentManager />} />
+                <Route path="/messages" element={<MessagesManager />} />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="*" element={<Navigate to="/admin" replace />} />
               </Routes>

@@ -1,4 +1,3 @@
-
 import { NavLink } from 'react-router-dom';
 import { 
   Sidebar, 
@@ -17,11 +16,9 @@ import {
   LogOut,
   ChevronLeft,
   ChevronRight,
-  BookOpen,
   Palette,
-  User,
-  Github,
-  MessageSquarePlus
+  MessageSquare,
+  FileText
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
@@ -31,41 +28,20 @@ const AdminSidebar = () => {
   const { logout } = useAdmin();
   const { open, setOpen } = useSidebar();
   
-  // Animation variants
   const sidebarAnimation = {
     expanded: {
       width: "16rem",
-      transition: { 
-        duration: 0.3, 
-        ease: "easeInOut",
-        staggerChildren: 0.05,
-        delayChildren: 0.05
-      }
+      transition: { duration: 0.3, ease: "easeInOut", staggerChildren: 0.05, delayChildren: 0.05 }
     },
     collapsed: {
       width: "3rem",
-      transition: { 
-        duration: 0.3,
-        ease: "easeInOut" 
-      }
+      transition: { duration: 0.3, ease: "easeInOut" }
     }
   };
 
   const itemVariants = {
-    expanded: { 
-      opacity: 1, 
-      x: 0,
-      transition: { 
-        duration: 0.3 
-      }
-    },
-    collapsed: { 
-      opacity: 0, 
-      x: -10,
-      transition: { 
-        duration: 0.2 
-      }
-    }
+    expanded: { opacity: 1, x: 0, transition: { duration: 0.3 } },
+    collapsed: { opacity: 0, x: -10, transition: { duration: 0.2 } }
   };
   
   return (
@@ -92,10 +68,7 @@ const AdminSidebar = () => {
             className="ml-auto text-muted-foreground hover:text-primary transition-colors"
             aria-label={open ? "Collapse sidebar" : "Expand sidebar"}
           >
-            <motion.div
-              animate={{ rotate: open ? 0 : 180 }}
-              transition={{ duration: 0.3 }}
-            >
+            <motion.div animate={{ rotate: open ? 0 : 180 }} transition={{ duration: 0.3 }}>
               {open ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
             </motion.div>
           </Button>
@@ -133,21 +106,21 @@ const AdminSidebar = () => {
                   }
                 >
                   <PlusCircle size={20} />
-                  <motion.span variants={itemVariants}>Add New Project</motion.span>
+                  <motion.span variants={itemVariants}>Add Project</motion.span>
                 </NavLink>
               </SidebarMenuButton>
             </SidebarMenuItem>
             
             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Documentation">
+              <SidebarMenuButton asChild tooltip="Content Manager">
                 <NavLink
-                  to="/admin/docs"
+                  to="/admin/content"
                   className={({ isActive }) => 
                     isActive ? "text-primary" : "text-muted-foreground hover:text-primary transition-colors duration-200"
                   }
                 >
-                  <BookOpen size={20} />
-                  <motion.span variants={itemVariants}>Documentation</motion.span>
+                  <FileText size={20} />
+                  <motion.span variants={itemVariants}>Content</motion.span>
                 </NavLink>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -160,22 +133,8 @@ const AdminSidebar = () => {
                     isActive ? "text-primary" : "text-muted-foreground hover:text-primary transition-colors duration-200"
                   }
                 >
-                  <MessageSquarePlus size={20} />
+                  <MessageSquare size={20} />
                   <motion.span variants={itemVariants}>Messages</motion.span>
-                </NavLink>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Profile">
-                <NavLink
-                  to="/admin/profile"
-                  className={({ isActive }) => 
-                    isActive ? "text-primary" : "text-muted-foreground hover:text-primary transition-colors duration-200"
-                  }
-                >
-                  <User size={20} />
-                  <motion.span variants={itemVariants}>Profile</motion.span>
                 </NavLink>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -191,20 +150,6 @@ const AdminSidebar = () => {
                   <Settings size={20} />
                   <motion.span variants={itemVariants}>Settings</motion.span>
                 </NavLink>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="GitHub">
-                <a 
-                  href="https://github.com" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="text-muted-foreground hover:text-primary transition-colors duration-200"
-                >
-                  <Github size={20} />
-                  <motion.span variants={itemVariants}>GitHub</motion.span>
-                </a>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </motion.div>
