@@ -1,325 +1,171 @@
-import { collection, doc, getDocs, getDoc, addDoc, updateDoc, deleteDoc, query, where, orderBy, limit } from "firebase/firestore";
-import { db } from '@/firebase/config';
+// This file is deprecated - use contentService.ts instead
+// Keeping for backward compatibility during migration
+
+import { 
+  getProjects, 
+  getFeaturedProjects as getFeatured, 
+  getProjectById as getById,
+  createProject as create,
+  updateProject as update,
+  deleteProject as remove
+} from './contentService';
+import { Project as ContentProject } from './contentService';
 import { Project, ProjectFormValues } from '@/models/Project';
 
-const PROJECTS_COLLECTION = 'projects';
-
-// Initialize the database with sample data if it's empty
-export const initializeProjectsCollection = async (): Promise<void> => {
-  const projectsSnapshot = await getDocs(collection(db, PROJECTS_COLLECTION));
-  
-  if (projectsSnapshot.empty) {
-    const initialProjects = [
-      {
-        title: "E-commerce Platform",
-        description: "A full-featured e-commerce platform built with React, Node.js, and MongoDB. Includes features like product search, filtering, cart management, user authentication, and payment processing.",
-        technologies: ["React", "Node.js", "Express", "MongoDB", "Stripe"],
-        tags: ["ecommerce", "fullstack", "web"],
-        github: "https://github.com/net2coder/ecommerce-platform",
-        external: "https://ecommerce-demo.net2coder.dev",
-        image: "https://images.unsplash.com/photo-1633174524827-db00a6b7bc74?auto=format&fit=crop&w=800&q=60",
-        category: "Full Stack",
-        featured: true,
-        longDescription: "A comprehensive e-commerce solution built with React, Node.js, and MongoDB. This platform provides a seamless shopping experience with advanced features like real-time product search, user authentication, shopping cart management, secure checkout with Stripe integration, and order tracking.",
-        features: [
-          "User authentication and account management",
-          "Product catalog with categories and filters",
-          "Advanced search functionality",
-          "Shopping cart and wishlist",
-          "Secure checkout with multiple payment options",
-          "Order history and tracking",
-          "Admin dashboard for inventory management"
-        ],
-        challenges: [
-          "Implementing secure payment processing",
-          "Building a responsive and intuitive user interface",
-          "Optimizing database queries for large product catalogs",
-          "Ensuring data consistency across the application"
-        ],
-        solutions: [
-          "Integrated Stripe API with custom hooks for payment processing",
-          "Used Tailwind CSS for responsive design across all device sizes",
-          "Implemented database indexing and pagination for efficient queries",
-          "Utilized Redux for global state management and data consistency"
-        ],
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      },
-      {
-        title: "Project Management Dashboard",
-        description: "A comprehensive project management tool that helps teams track tasks, deadlines, and resources. Features include Kanban boards, Gantt charts, time tracking, and team collaboration tools.",
-        technologies: ["Next.js", "TypeScript", "GraphQL", "PostgreSQL", "Docker"],
-        tags: ["dashboard", "management", "saas"],
-        github: "https://github.com/net2coder/project-dashboard",
-        external: "https://pm-dashboard.net2coder.dev",
-        image: "https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=800&q=60",
-        category: "Full Stack",
-        featured: true,
-        longDescription: "A feature-rich project management application built with Next.js, TypeScript, GraphQL, and PostgreSQL. This dashboard helps teams track projects, manage tasks, visualize timelines, and collaborate effectively with features like drag-and-drop task management, real-time updates, and detailed reporting.",
-        features: [
-          "Kanban board with drag-and-drop functionality",
-          "Gantt chart for project timeline visualization",
-          "Team collaboration tools with comments and notifications",
-          "Task assignment and priority management",
-          "Time tracking and reporting",
-          "Project analytics and insights dashboard",
-          "Integration with calendar and email services"
-        ],
-        challenges: [
-          "Creating an intuitive drag-and-drop interface",
-          "Implementing real-time updates across team members",
-          "Building efficient data synchronization between frontend and backend",
-          "Designing responsive visualizations for complex project data"
-        ],
-        solutions: [
-          "Leveraged React DnD library for smooth drag-and-drop functionality",
-          "Utilized GraphQL subscriptions for real-time data updates",
-          "Implemented optimistic UI updates with proper error handling",
-          "Used Recharts for responsive and interactive data visualizations"
-        ],
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      }
-    ];
-    
-    for (const project of initialProjects) {
-      await addDoc(collection(db, PROJECTS_COLLECTION), project);
-    }
-  }
-};
-
-// Get all projects
+// Re-export functions from contentService with adapted types
 export const getAllProjects = async (): Promise<Project[]> => {
-  try {
-    await initializeProjectsCollection();
-    const projectsQuery = query(collection(db, PROJECTS_COLLECTION), orderBy("updatedAt", "desc"));
-    const projectsSnapshot = await getDocs(projectsQuery);
-    
-    return projectsSnapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    } as Project));
-  } catch (error) {
-    console.error('Error getting projects:', error);
-    throw error;
-  }
+  const projects = await getProjects();
+  return projects.map(adaptContentProjectToProject);
 };
 
-// Get a project by ID
 export const getProjectById = async (id: string): Promise<Project | undefined> => {
-  try {
-    const projectDoc = await getDoc(doc(db, PROJECTS_COLLECTION, id));
-    if (projectDoc.exists()) {
-      return { id: projectDoc.id, ...projectDoc.data() } as Project;
-    }
-    return undefined;
-  } catch (error) {
-    console.error('Error getting project:', error);
-    throw error;
-  }
+  const project = await getById(id);
+  return project ? adaptContentProjectToProject(project) : undefined;
 };
 
-// Create a new project
 export const createProject = async (projectData: ProjectFormValues): Promise<Project> => {
-  try {
-    // Format technologies as array
-    const technologiesArray = projectData.technologies
-      .split(',')
-      .map(tech => tech.trim())
-      .filter(tech => tech.length > 0);
-    
-    // Format tags as array
-    const tagsArray = projectData.tags
-      ? projectData.tags.split(',').map(tag => tag.trim()).filter(tag => tag.length > 0)
-      : [];
-    
-    // Process all array fields with | delimiter
-    const processPipeDelimitedField = (field?: string): string[] => {
-      return field ? field.split('|').map(item => item.trim()).filter(item => item.length > 0) : [];
-    };
-    
-    // Create the new project with all fields
-    const timestamp = new Date().toISOString();
-    const newProject = {
-      ...projectData,
-      technologies: technologiesArray,
-      tags: tagsArray,
-      features: processPipeDelimitedField(projectData.features),
-      challenges: processPipeDelimitedField(projectData.challenges),
-      solutions: processPipeDelimitedField(projectData.solutions),
-      team: projectData.team ? processPipeDelimitedField(projectData.team) : undefined,
-      galleryImages: projectData.galleryImages ? processPipeDelimitedField(projectData.galleryImages) : undefined,
-      createdAt: timestamp,
-      updatedAt: timestamp,
-      // Clean up empty string fields
-      github: projectData.github || undefined,
-      external: projectData.external || undefined,
-      image: projectData.image || undefined,
-      longDescription: projectData.longDescription || undefined,
-      timeline: projectData.timeline || undefined,
-      clientName: projectData.clientName || undefined,
-      clientIndustry: projectData.clientIndustry || undefined,
-      testimonial: projectData.testimonial || undefined,
-      videoUrl: projectData.videoUrl || undefined,
-    };
-    
-    // Add to Firestore
-    const docRef = await addDoc(collection(db, PROJECTS_COLLECTION), newProject);
-    
-    return { 
-      id: docRef.id,
-      ...newProject
-    } as Project;
-  } catch (error) {
-    console.error('Failed to create project:', error);
-    throw error;
+  const newProject = await create({
+    title: projectData.title,
+    description: projectData.description,
+    long_description: projectData.longDescription,
+    technologies: projectData.technologies.split(',').map(t => t.trim()).filter(Boolean),
+    tags: projectData.tags ? projectData.tags.split(',').map(t => t.trim()).filter(Boolean) : [],
+    github: projectData.github,
+    external: projectData.external,
+    image: projectData.image,
+    category: projectData.category,
+    featured: projectData.featured,
+    features: projectData.features ? projectData.features.split('|').map(f => f.trim()).filter(Boolean) : [],
+    challenges: projectData.challenges ? projectData.challenges.split('|').map(c => c.trim()).filter(Boolean) : [],
+    solutions: projectData.solutions ? projectData.solutions.split('|').map(s => s.trim()).filter(Boolean) : [],
+    team: projectData.team ? projectData.team.split('|').map(t => t.trim()).filter(Boolean) : [],
+    gallery_images: projectData.galleryImages ? projectData.galleryImages.split('|').map(g => g.trim()).filter(Boolean) : [],
+    timeline: projectData.timeline,
+    client_name: projectData.clientName,
+    client_industry: projectData.clientIndustry,
+    testimonial: projectData.testimonial,
+    video_url: projectData.videoUrl,
+    sort_order: 0,
+  });
+  
+  if (!newProject) {
+    throw new Error('Failed to create project');
   }
+  
+  return adaptContentProjectToProject(newProject);
 };
 
-// Update an existing project
 export const updateProject = async (id: string, projectData: ProjectFormValues): Promise<Project> => {
-  try {
-    const projectRef = doc(db, PROJECTS_COLLECTION, id);
-    
-    // Process array fields
-    const processPipeDelimitedField = (field?: string): string[] => {
-      return field ? field.split('|').map(item => item.trim()).filter(item => item.length > 0) : [];
-    };
-    
-    // Format technologies as array
-    const technologiesArray = projectData.technologies
-      .split(',')
-      .map(tech => tech.trim())
-      .filter(tech => tech.length > 0);
-    
-    // Format tags as array
-    const tagsArray = projectData.tags
-      ? projectData.tags.split(',').map(tag => tag.trim()).filter(tag => tag.length > 0)
-      : [];
-    
-    // Update the project with all fields
-    const updatedProject = {
-      ...projectData,
-      technologies: technologiesArray,
-      tags: tagsArray,
-      features: processPipeDelimitedField(projectData.features),
-      challenges: processPipeDelimitedField(projectData.challenges),
-      solutions: processPipeDelimitedField(projectData.solutions),
-      team: projectData.team ? processPipeDelimitedField(projectData.team) : undefined,
-      galleryImages: projectData.galleryImages ? processPipeDelimitedField(projectData.galleryImages) : undefined,
-      updatedAt: new Date().toISOString(),
-      // Clean up empty string fields
-      github: projectData.github || undefined,
-      external: projectData.external || undefined,
-      image: projectData.image || undefined,
-      longDescription: projectData.longDescription || undefined,
-      timeline: projectData.timeline || undefined,
-      clientName: projectData.clientName || undefined,
-      clientIndustry: projectData.clientIndustry || undefined,
-      testimonial: projectData.testimonial || undefined,
-      videoUrl: projectData.videoUrl || undefined,
-    };
-    
-    await updateDoc(projectRef, updatedProject);
-    
-    return {
-      id,
-      ...updatedProject
-    } as Project;
-  } catch (error) {
-    console.error('Failed to update project:', error);
-    throw error;
+  const success = await update(id, {
+    title: projectData.title,
+    description: projectData.description,
+    long_description: projectData.longDescription,
+    technologies: projectData.technologies.split(',').map(t => t.trim()).filter(Boolean),
+    tags: projectData.tags ? projectData.tags.split(',').map(t => t.trim()).filter(Boolean) : [],
+    github: projectData.github,
+    external: projectData.external,
+    image: projectData.image,
+    category: projectData.category,
+    featured: projectData.featured,
+    features: projectData.features ? projectData.features.split('|').map(f => f.trim()).filter(Boolean) : [],
+    challenges: projectData.challenges ? projectData.challenges.split('|').map(c => c.trim()).filter(Boolean) : [],
+    solutions: projectData.solutions ? projectData.solutions.split('|').map(s => s.trim()).filter(Boolean) : [],
+    team: projectData.team ? projectData.team.split('|').map(t => t.trim()).filter(Boolean) : [],
+    gallery_images: projectData.galleryImages ? projectData.galleryImages.split('|').map(g => g.trim()).filter(Boolean) : [],
+    timeline: projectData.timeline,
+    client_name: projectData.clientName,
+    client_industry: projectData.clientIndustry,
+    testimonial: projectData.testimonial,
+    video_url: projectData.videoUrl,
+  });
+  
+  if (!success) {
+    throw new Error('Failed to update project');
   }
+  
+  const updated = await getById(id);
+  if (!updated) {
+    throw new Error('Project not found after update');
+  }
+  
+  return adaptContentProjectToProject(updated);
 };
 
-// Delete a project
 export const deleteProject = async (id: string): Promise<void> => {
-  try {
-    await deleteDoc(doc(db, PROJECTS_COLLECTION, id));
-  } catch (error) {
-    console.error('Failed to delete project:', error);
-    throw error;
+  const success = await remove(id);
+  if (!success) {
+    throw new Error('Failed to delete project');
   }
 };
 
-// Get featured projects
 export const getFeaturedProjects = async (): Promise<Project[]> => {
-  try {
-    await initializeProjectsCollection();
-    const q = query(
-      collection(db, PROJECTS_COLLECTION),
-      where("featured", "==", true),
-      orderBy("updatedAt", "desc")
-    );
-    const featuredSnapshot = await getDocs(q);
-    return featuredSnapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    } as Project));
-  } catch (error) {
-    console.error('Error getting featured projects:', error);
-    throw error;
-  }
+  const projects = await getFeatured();
+  return projects.map(adaptContentProjectToProject);
 };
 
-// Get projects by category
 export const getProjectsByCategory = async (category: string): Promise<Project[]> => {
-  try {
-    const q = query(
-      collection(db, PROJECTS_COLLECTION),
-      where("category", "==", category),
-      orderBy("updatedAt", "desc")
-    );
-    const projectsSnapshot = await getDocs(q);
-    return projectsSnapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    } as Project));
-  } catch (error) {
-    console.error('Error getting projects by category:', error);
-    throw error;
-  }
+  const projects = await getProjects();
+  return projects.filter(p => p.category === category).map(adaptContentProjectToProject);
 };
 
-// Search projects by term
 export const searchProjects = async (searchTerm: string): Promise<Project[]> => {
-  try {
-    // Note: Firestore doesn't support full-text search natively
-    // This is a simple implementation that fetches all projects and filters client-side
-    const projects = await getAllProjects();
-    
-    if (!searchTerm.trim()) return projects;
-    
-    const lowerCaseSearchTerm = searchTerm.toLowerCase();
-    
-    return projects.filter(project => 
+  const projects = await getProjects();
+  
+  if (!searchTerm.trim()) {
+    return projects.map(adaptContentProjectToProject);
+  }
+  
+  const lowerCaseSearchTerm = searchTerm.toLowerCase();
+  
+  return projects
+    .filter(project => 
       project.title.toLowerCase().includes(lowerCaseSearchTerm) ||
       project.description.toLowerCase().includes(lowerCaseSearchTerm) ||
-      (project.longDescription?.toLowerCase().includes(lowerCaseSearchTerm)) ||
+      (project.long_description?.toLowerCase().includes(lowerCaseSearchTerm)) ||
       project.technologies.some(tech => tech.toLowerCase().includes(lowerCaseSearchTerm)) ||
       project.tags.some(tag => tag.toLowerCase().includes(lowerCaseSearchTerm))
-    );
-  } catch (error) {
-    console.error('Error searching projects:', error);
-    throw error;
-  }
+    )
+    .map(adaptContentProjectToProject);
 };
 
-// Get recent projects
 export const getRecentProjects = async (count: number = 4): Promise<Project[]> => {
-  try {
-    const q = query(
-      collection(db, PROJECTS_COLLECTION),
-      orderBy("createdAt", "desc"),
-      limit(count)
-    );
-    const projectsSnapshot = await getDocs(q);
-    return projectsSnapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    } as Project));
-  } catch (error) {
-    console.error('Error getting recent projects:', error);
-    throw error;
-  }
+  const projects = await getProjects();
+  return projects
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+    .slice(0, count)
+    .map(adaptContentProjectToProject);
 };
+
+// Initialize function (no longer needed with Supabase, but kept for compatibility)
+export const initializeProjectsCollection = async (): Promise<void> => {
+  // No-op - data is seeded via Supabase migrations
+};
+
+// Helper function to adapt ContentProject to Project
+function adaptContentProjectToProject(cp: ContentProject): Project {
+  return {
+    id: cp.id,
+    title: cp.title,
+    description: cp.description,
+    longDescription: cp.long_description,
+    technologies: cp.technologies,
+    tags: cp.tags,
+    github: cp.github,
+    external: cp.external,
+    image: cp.image,
+    category: cp.category,
+    featured: cp.featured,
+    features: cp.features,
+    challenges: cp.challenges,
+    solutions: cp.solutions,
+    team: cp.team,
+    galleryImages: cp.gallery_images,
+    timeline: cp.timeline,
+    clientName: cp.client_name,
+    clientIndustry: cp.client_industry,
+    testimonial: cp.testimonial,
+    videoUrl: cp.video_url,
+    createdAt: cp.created_at,
+    updatedAt: cp.updated_at,
+  };
+}
