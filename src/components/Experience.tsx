@@ -1,64 +1,53 @@
-
 import React, { useEffect, useRef, useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from '@/lib/utils';
+import { getExperiences, Experience as ExperienceType } from '@/services/contentService';
 
-const experiences = [
+const defaultExperiences = [
   {
     id: "company1",
     company: "Google",
     title: "Senior Software Engineer",
-    date: "January 2021 - Present",
+    date_range: "January 2021 - Present",
     responsibilities: [
       "Led the development of multiple features for Google Cloud Platform using React, TypeScript, and Go",
       "Optimized front-end performance resulting in 30% faster load times",
       "Mentored junior developers and conducted code reviews to maintain high code quality",
       "Collaborated with product and design teams to implement new features and improvements"
-    ]
+    ],
+    sort_order: 0
   },
   {
     id: "company2",
     company: "Microsoft",
     title: "Full Stack Developer",
-    date: "June 2018 - December 2020",
+    date_range: "June 2018 - December 2020",
     responsibilities: [
       "Developed and maintained web applications using React, Node.js, and SQL Server",
       "Implemented CI/CD pipelines using Azure DevOps to streamline deployment processes",
       "Built RESTful APIs consumed by front-end applications and mobile clients",
       "Participated in agile development processes, including daily stand-ups and sprint planning"
-    ]
-  },
-  {
-    id: "company3",
-    company: "Facebook",
-    title: "Front-End Engineer",
-    date: "August 2016 - May 2018",
-    responsibilities: [
-      "Designed and implemented user interfaces using React and Redux",
-      "Collaborated with UX designers to create responsive and accessible web applications",
-      "Wrote unit and integration tests using Jest and React Testing Library",
-      "Participated in code reviews and provided constructive feedback to team members"
-    ]
-  },
-  {
-    id: "company4",
-    company: "Startup Inc.",
-    title: "Junior Developer",
-    date: "January 2015 - July 2016",
-    responsibilities: [
-      "Developed responsive websites using HTML, CSS, and JavaScript",
-      "Assisted in the development of a custom CMS using PHP and MySQL",
-      "Collaborated with the design team to implement UI/UX improvements",
-      "Participated in client meetings to gather requirements and provide technical insights"
-    ]
+    ],
+    sort_order: 1
   }
 ];
 
 const Experience = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
+  const [experiences, setExperiences] = useState<ExperienceType[]>([]);
 
   useEffect(() => {
+    const loadExperiences = async () => {
+      const data = await getExperiences();
+      if (data && data.length > 0) {
+        setExperiences(data);
+      } else {
+        setExperiences(defaultExperiences);
+      }
+    };
+    loadExperiences();
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -73,10 +62,10 @@ const Experience = () => {
       observer.observe(sectionRef.current);
     }
 
-    return () => {
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, []);
+
+  if (experiences.length === 0) return null;
 
   return (
     <section ref={sectionRef} className="min-h-screen py-20 px-6 md:px-16 lg:px-24 pt-32">
@@ -90,7 +79,7 @@ const Experience = () => {
           isVisible && "opacity-100 translate-y-0"
         )}
       >
-        <Tabs defaultValue="company1" className="w-full">
+        <Tabs defaultValue={experiences[0]?.id} className="w-full">
           <TabsList className="flex flex-wrap sm:flex-nowrap mb-6 bg-transparent h-auto">
             {experiences.map((exp) => (
               <TabsTrigger 
@@ -110,7 +99,7 @@ const Experience = () => {
                   {exp.title} <span className="text-portfolio-primary">@ {exp.company}</span>
                 </h3>
                 
-                <p className="font-mono text-sm">{exp.date}</p>
+                <p className="font-mono text-sm">{exp.date_range}</p>
                 
                 <ul className="space-y-3 mt-6">
                   {exp.responsibilities.map((responsibility, index) => (

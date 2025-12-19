@@ -1,14 +1,21 @@
-
 import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import ContactForm from './ContactForm';
+import { getSiteContent, ContactContent } from '@/services/contentService';
 
 const Contact = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
+  const [content, setContent] = useState<ContactContent | null>(null);
 
   useEffect(() => {
+    const loadContent = async () => {
+      const data = await getSiteContent<ContactContent>('contact');
+      if (data) setContent(data);
+    };
+    loadContent();
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -23,10 +30,19 @@ const Contact = () => {
       observer.observe(sectionRef.current);
     }
 
-    return () => {
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, []);
+
+  const defaultContent: ContactContent = {
+    title: 'Get In Touch',
+    subtitle: "04. What's Next?",
+    description: "I'm currently looking for new opportunities. Whether you have a question or just want to say hi, I'll try my best to get back to you!",
+    email: 'hello@net2coder.dev',
+    location: 'New Delhi, India',
+    availability: 'Open to freelance and full-time opportunities'
+  };
+
+  const c = content || defaultContent;
 
   return (
     <section ref={sectionRef} className="min-h-screen py-20 px-6 md:px-16 lg:px-24 pt-32 flex items-center">
@@ -37,12 +53,11 @@ const Contact = () => {
         )}
       >
         <div className="text-center mb-12">
-          <p className="font-mono text-portfolio-primary mb-4">04. What's Next?</p>
-          <h2 className="text-3xl md:text-4xl font-bold text-portfolio-white mb-6">Get In Touch</h2>
+          <p className="font-mono text-portfolio-primary mb-4">{c.subtitle}</p>
+          <h2 className="text-3xl md:text-4xl font-bold text-portfolio-white mb-6">{c.title}</h2>
           
           <p className="text-lg text-portfolio-slate max-w-2xl mx-auto mb-10">
-            I'm currently looking for new opportunities. Whether you have a question or just want to say hi, 
-            I'll try my best to get back to you!
+            {c.description}
           </p>
         </div>
         
@@ -58,17 +73,17 @@ const Contact = () => {
               <div className="space-y-4">
                 <div>
                   <p className="font-mono text-portfolio-primary text-sm">Email</p>
-                  <p className="text-portfolio-slate">hello@net2coder.dev</p>
+                  <p className="text-portfolio-slate">{c.email}</p>
                 </div>
                 
                 <div>
                   <p className="font-mono text-portfolio-primary text-sm">Location</p>
-                  <p className="text-portfolio-slate">New Delhi, India</p>
+                  <p className="text-portfolio-slate">{c.location}</p>
                 </div>
                 
                 <div>
                   <p className="font-mono text-portfolio-primary text-sm">Availability</p>
-                  <p className="text-portfolio-slate">Open to freelance and full-time opportunities</p>
+                  <p className="text-portfolio-slate">{c.availability}</p>
                 </div>
               </div>
               
@@ -77,7 +92,7 @@ const Contact = () => {
                   className="bg-transparent hover:bg-transparent text-portfolio-primary border border-portfolio-primary hover:shadow-[4px_4px_0px_0px_rgba(100,255,218,0.15)] transition duration-200 rounded px-8 py-4 text-base font-mono w-full"
                   asChild
                 >
-                  <a href="mailto:hello@net2coder.dev">Email Me Directly</a>
+                  <a href={`mailto:${c.email}`}>Email Me Directly</a>
                 </Button>
               </div>
             </div>
