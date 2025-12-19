@@ -1,45 +1,45 @@
-
 import React, { useEffect, useState, useRef } from 'react';
 import { cn } from '@/lib/utils';
+import { getSkills, Skill } from '@/services/contentService';
 
-interface Skill {
-  name: string;
-  level: number;
-  category: 'frontend' | 'backend' | 'tools';
-}
-
-const skills: Skill[] = [
-  // Frontend
-  { name: 'React', level: 95, category: 'frontend' },
-  { name: 'JavaScript', level: 90, category: 'frontend' },
-  { name: 'TypeScript', level: 85, category: 'frontend' },
-  { name: 'HTML & CSS', level: 90, category: 'frontend' },
-  { name: 'Next.js', level: 80, category: 'frontend' },
-  { name: 'Tailwind CSS', level: 85, category: 'frontend' },
-  
-  // Backend
-  { name: 'Node.js', level: 85, category: 'backend' },
-  { name: 'Express', level: 80, category: 'backend' },
-  { name: 'MongoDB', level: 75, category: 'backend' },
-  { name: 'PostgreSQL', level: 70, category: 'backend' },
-  { name: 'GraphQL', level: 65, category: 'backend' },
-  { name: 'Firebase', level: 75, category: 'backend' },
-  
-  // Tools & Others
-  { name: 'Git', level: 85, category: 'tools' },
-  { name: 'Docker', level: 70, category: 'tools' },
-  { name: 'Testing (Jest/RTL)', level: 75, category: 'tools' },
-  { name: 'CI/CD', level: 65, category: 'tools' },
-  { name: 'AWS', level: 60, category: 'tools' },
-  { name: 'Figma', level: 70, category: 'tools' },
+const defaultSkills: Skill[] = [
+  { id: '1', name: 'React', level: 95, category: 'frontend', sort_order: 0 },
+  { id: '2', name: 'JavaScript', level: 90, category: 'frontend', sort_order: 1 },
+  { id: '3', name: 'TypeScript', level: 85, category: 'frontend', sort_order: 2 },
+  { id: '4', name: 'HTML & CSS', level: 90, category: 'frontend', sort_order: 3 },
+  { id: '5', name: 'Next.js', level: 80, category: 'frontend', sort_order: 4 },
+  { id: '6', name: 'Tailwind CSS', level: 85, category: 'frontend', sort_order: 5 },
+  { id: '7', name: 'Node.js', level: 85, category: 'backend', sort_order: 0 },
+  { id: '8', name: 'Express', level: 80, category: 'backend', sort_order: 1 },
+  { id: '9', name: 'MongoDB', level: 75, category: 'backend', sort_order: 2 },
+  { id: '10', name: 'PostgreSQL', level: 70, category: 'backend', sort_order: 3 },
+  { id: '11', name: 'GraphQL', level: 65, category: 'backend', sort_order: 4 },
+  { id: '12', name: 'Firebase', level: 75, category: 'backend', sort_order: 5 },
+  { id: '13', name: 'Git', level: 85, category: 'tools', sort_order: 0 },
+  { id: '14', name: 'Docker', level: 70, category: 'tools', sort_order: 1 },
+  { id: '15', name: 'Testing (Jest/RTL)', level: 75, category: 'tools', sort_order: 2 },
+  { id: '16', name: 'CI/CD', level: 65, category: 'tools', sort_order: 3 },
+  { id: '17', name: 'AWS', level: 60, category: 'tools', sort_order: 4 },
+  { id: '18', name: 'Figma', level: 70, category: 'tools', sort_order: 5 },
 ];
 
 const SkillsProgress: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'frontend' | 'backend' | 'tools'>('frontend');
   const [isVisible, setIsVisible] = useState(false);
+  const [skills, setSkills] = useState<Skill[]>([]);
   const sectionRef = useRef<HTMLDivElement>(null);
   
   useEffect(() => {
+    const loadSkills = async () => {
+      const data = await getSkills();
+      if (data && data.length > 0) {
+        setSkills(data);
+      } else {
+        setSkills(defaultSkills);
+      }
+    };
+    loadSkills();
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -101,7 +101,7 @@ const SkillsProgress: React.FC = () => {
       
       <div className="space-y-6">
         {filteredSkills.map((skill, index) => (
-          <div key={skill.name} className="mb-4">
+          <div key={skill.id} className="mb-4">
             <div className="flex justify-between mb-1">
               <span className="text-portfolio-white">{skill.name}</span>
               <span className="text-portfolio-primary font-mono">{skill.level}%</span>

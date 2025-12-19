@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { 
   Sidebar, 
   SidebarContent, 
@@ -14,159 +14,118 @@ import {
   PlusCircle, 
   Settings, 
   LogOut,
-  ChevronLeft,
-  ChevronRight,
-  Palette,
+  FileText,
   MessageSquare,
-  FileText
+  ChevronLeft,
+  Home
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { motion } from 'framer-motion';
 import { useAdmin } from '@/contexts/AdminContext';
+import { cn } from '@/lib/utils';
+
+const navItems = [
+  { title: 'Projects', url: '/admin', icon: LayoutDashboard, end: true },
+  { title: 'Add Project', url: '/admin/create', icon: PlusCircle },
+  { title: 'Content', url: '/admin/content', icon: FileText },
+  { title: 'Messages', url: '/admin/messages', icon: MessageSquare },
+  { title: 'Settings', url: '/admin/settings', icon: Settings },
+];
 
 const AdminSidebar = () => {
   const { logout } = useAdmin();
   const { open, setOpen } = useSidebar();
+  const location = useLocation();
   
-  const sidebarAnimation = {
-    expanded: {
-      width: "16rem",
-      transition: { duration: 0.3, ease: "easeInOut", staggerChildren: 0.05, delayChildren: 0.05 }
-    },
-    collapsed: {
-      width: "3rem",
-      transition: { duration: 0.3, ease: "easeInOut" }
-    }
+  const isActive = (url: string, end?: boolean) => {
+    if (end) return location.pathname === url;
+    return location.pathname.startsWith(url);
   };
 
-  const itemVariants = {
-    expanded: { opacity: 1, x: 0, transition: { duration: 0.3 } },
-    collapsed: { opacity: 0, x: -10, transition: { duration: 0.2 } }
-  };
-  
   return (
-    <Sidebar variant="inset" collapsible="icon">
-      <SidebarHeader>
-        <div className="flex items-center justify-between px-4 py-2">
-          {open && (
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.3 }}
-              className="flex items-center gap-2"
-            >
-              <Palette className="text-primary" size={24} />
-              <span className="font-semibold gradient-text bg-gradient-to-r from-primary to-purple-400 bg-clip-text text-transparent">Portfolio Admin</span>
-            </motion.div>
+    <Sidebar 
+      variant="inset" 
+      collapsible="icon"
+      className="border-r border-border bg-card"
+    >
+      <SidebarHeader className="border-b border-border p-4">
+        <div className="flex items-center justify-between">
+          {open ? (
+            <div className="flex items-center gap-3">
+              <div className="h-9 w-9 rounded-lg bg-primary flex items-center justify-center">
+                <span className="text-primary-foreground font-bold text-lg">P</span>
+              </div>
+              <div className="flex flex-col">
+                <span className="font-semibold text-foreground">Portfolio</span>
+                <span className="text-xs text-muted-foreground">Admin Panel</span>
+              </div>
+            </div>
+          ) : (
+            <div className="h-9 w-9 rounded-lg bg-primary flex items-center justify-center mx-auto">
+              <span className="text-primary-foreground font-bold text-lg">P</span>
+            </div>
           )}
-          {!open && <Palette className="text-primary mx-auto" size={24} />}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setOpen(!open)}
-            className="ml-auto text-muted-foreground hover:text-primary transition-colors"
-            aria-label={open ? "Collapse sidebar" : "Expand sidebar"}
-          >
-            <motion.div animate={{ rotate: open ? 0 : 180 }} transition={{ duration: 0.3 }}>
-              {open ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
-            </motion.div>
-          </Button>
+          {open && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setOpen(false)}
+              className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-accent"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+          )}
         </div>
       </SidebarHeader>
       
-      <SidebarContent>
-        <SidebarMenu>
-          <motion.div 
-            initial="initial"
-            animate={open ? "expanded" : "collapsed"}
-            variants={sidebarAnimation}
-          >
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Projects">
+      <SidebarContent className="p-3">
+        <SidebarMenu className="space-y-1">
+          {navItems.map((item) => (
+            <SidebarMenuItem key={item.title}>
+              <SidebarMenuButton asChild tooltip={item.title}>
                 <NavLink
-                  to="/admin"
-                  className={({ isActive }) => 
-                    isActive ? "text-primary" : "text-muted-foreground hover:text-primary transition-colors duration-200"
-                  }
-                  end
+                  to={item.url}
+                  end={item.end}
+                  className={cn(
+                    "admin-nav-item w-full",
+                    isActive(item.url, item.end) && "active"
+                  )}
                 >
-                  <LayoutDashboard size={20} />
-                  <motion.span variants={itemVariants}>Projects</motion.span>
+                  <item.icon className="h-5 w-5 shrink-0" />
+                  {open && <span className="truncate">{item.title}</span>}
                 </NavLink>
               </SidebarMenuButton>
             </SidebarMenuItem>
-            
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Add New Project">
-                <NavLink
-                  to="/admin/create"
-                  className={({ isActive }) => 
-                    isActive ? "text-primary" : "text-muted-foreground hover:text-primary transition-colors duration-200"
-                  }
-                >
-                  <PlusCircle size={20} />
-                  <motion.span variants={itemVariants}>Add Project</motion.span>
-                </NavLink>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Content Manager">
-                <NavLink
-                  to="/admin/content"
-                  className={({ isActive }) => 
-                    isActive ? "text-primary" : "text-muted-foreground hover:text-primary transition-colors duration-200"
-                  }
-                >
-                  <FileText size={20} />
-                  <motion.span variants={itemVariants}>Content</motion.span>
-                </NavLink>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Messages">
-                <NavLink
-                  to="/admin/messages"
-                  className={({ isActive }) => 
-                    isActive ? "text-primary" : "text-muted-foreground hover:text-primary transition-colors duration-200"
-                  }
-                >
-                  <MessageSquare size={20} />
-                  <motion.span variants={itemVariants}>Messages</motion.span>
-                </NavLink>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Settings">
-                <NavLink
-                  to="/admin/settings"
-                  className={({ isActive }) => 
-                    isActive ? "text-primary" : "text-muted-foreground hover:text-primary transition-colors duration-200"
-                  }
-                >
-                  <Settings size={20} />
-                  <motion.span variants={itemVariants}>Settings</motion.span>
-                </NavLink>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </motion.div>
+          ))}
         </SidebarMenu>
       </SidebarContent>
       
-      <SidebarFooter>
-        <div className="p-4">
-          <Button 
-            variant="outline" 
-            className="w-full justify-start gap-2 bg-transparent border-border hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/30 transition-colors"
-            onClick={logout}
-          >
-            <LogOut size={18} />
-            <span>Logout</span>
-          </Button>
-        </div>
+      <SidebarFooter className="border-t border-border p-3 space-y-2">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild tooltip="View Site">
+              <a 
+                href="/" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="admin-nav-item w-full"
+              >
+                <Home className="h-5 w-5 shrink-0" />
+                {open && <span>View Site</span>}
+              </a>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild tooltip="Logout">
+              <button
+                onClick={logout}
+                className="admin-nav-item w-full text-destructive hover:bg-destructive/10 hover:text-destructive"
+              >
+                <LogOut className="h-5 w-5 shrink-0" />
+                {open && <span>Logout</span>}
+              </button>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
   );

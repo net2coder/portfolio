@@ -1,4 +1,3 @@
-
 import { useEffect } from 'react';
 import { useNavigate, Routes, Route, Navigate } from 'react-router-dom';
 import { useAdmin } from '@/contexts/AdminContext';
@@ -11,46 +10,44 @@ import Settings from '@/pages/admin/Settings';
 import ContentManager from '@/pages/admin/ContentManager';
 import MessagesManager from '@/components/admin/MessagesManager';
 import { SidebarProvider } from '@/components/ui/sidebar';
-import { AnimatePresence, motion } from 'framer-motion';
 import { Toaster } from 'sonner';
+import { Loader2 } from 'lucide-react';
 
 const AdminDashboard = () => {
-  const { isAuthenticated } = useAdmin();
+  const { isAuthenticated, isLoading } = useAdmin();
   const navigate = useNavigate();
   
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (!isLoading && !isAuthenticated) {
       navigate('/admin/login');
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, isLoading, navigate]);
+  
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    );
+  }
   
   if (!isAuthenticated) {
     return null;
   }
   
-  const pageVariants = {
-    initial: { opacity: 0 },
-    in: { opacity: 1 },
-    out: { opacity: 0 },
-  };
-  
   return (
-    <SidebarProvider>
-      <div className="flex h-screen w-full overflow-hidden bg-background">
+    <SidebarProvider defaultOpen={true}>
+      <div className="flex min-h-screen w-full bg-background">
         <AdminSidebar />
         
-        <div className="flex flex-1 flex-col overflow-hidden">
+        <div className="flex flex-1 flex-col min-w-0">
           <AdminHeader />
           
-          <motion.main 
-            className="flex-1 overflow-auto p-4 md:p-6"
-            initial="initial"
-            animate="in"
-            exit="out"
-            variants={pageVariants}
-            transition={{ duration: 0.3 }}
-          >
-            <AnimatePresence mode="wait">
+          <main className="flex-1 overflow-auto p-4 md:p-6 lg:p-8 bg-muted/30">
+            <div className="mx-auto max-w-7xl animate-fade-in">
               <Routes>
                 <Route path="/" element={<ProjectsManager />} />
                 <Route path="/create" element={<CreateProject />} />
@@ -60,8 +57,8 @@ const AdminDashboard = () => {
                 <Route path="/settings" element={<Settings />} />
                 <Route path="*" element={<Navigate to="/admin" replace />} />
               </Routes>
-            </AnimatePresence>
-          </motion.main>
+            </div>
+          </main>
         </div>
         
         <Toaster 
