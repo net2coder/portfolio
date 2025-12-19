@@ -58,7 +58,7 @@ const notifications = [
 ];
 
 const AdminHeader = () => {
-  const { username } = useAdmin();
+  const { user } = useAdmin();
   const [date, setDate] = useState<string>('');
   const [time, setTime] = useState<string>('');
   const [showNotifications, setShowNotifications] = useState(false);
@@ -272,7 +272,7 @@ const AdminHeader = () => {
                 <Avatar className="h-8 w-8">
                   <AvatarImage src="/placeholder.svg" alt="User" />
                   <AvatarFallback className="bg-primary/10 text-primary">
-                    {username?.charAt(0) || 'A'}
+                    {user?.email?.charAt(0).toUpperCase() || 'A'}
                   </AvatarFallback>
                 </Avatar>
               </Button>
