@@ -35,29 +35,41 @@ const defaultExperiences = [
 const Experience = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
-  const [experiences, setExperiences] = useState<ExperienceType[]>(defaultExperiences);
-  const [isLoading, setIsLoading] = useState(true);
+  const [experiences, setExperiences] = useState<ExperienceType[] | null>(null);
   const [activeTab, setActiveTab] = useState<string>('');
 
   useEffect(() => {
+    let isMounted = true;
+    
     const loadExperiences = async () => {
       try {
         const data = await getExperiences();
+        if (!isMounted) return;
+        
         if (data && data.length > 0) {
           setExperiences(data);
           setActiveTab(data[0].id);
         } else {
+          setExperiences(defaultExperiences);
           setActiveTab(defaultExperiences[0].id);
         }
       } catch (error) {
         console.error('Error loading experiences:', error);
-        setActiveTab(defaultExperiences[0].id);
-      } finally {
-        setIsLoading(false);
+        if (isMounted) {
+          setExperiences(defaultExperiences);
+          setActiveTab(defaultExperiences[0].id);
+        }
       }
     };
+    
     loadExperiences();
 
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -75,7 +87,7 @@ const Experience = () => {
     return () => observer.disconnect();
   }, []);
 
-  if (isLoading) {
+  if (!experiences || !activeTab) {
     return (
       <section className="min-h-screen py-20 px-6 md:px-16 lg:px-24 pt-32">
         <h2 className="section-heading">
