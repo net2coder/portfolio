@@ -70,22 +70,31 @@ const Experience = () => {
   }, []);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.2 }
-    );
+    if (!experiences) return;
 
-    if (sectionRef.current) {
+    // Never hide content; we only use the observer to trigger the entrance animation
+    setIsVisible(true);
+
+    const raf = requestAnimationFrame(() => {
+      if (!sectionRef.current) return;
+
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            setIsVisible(true);
+            observer.disconnect();
+          }
+        },
+        { threshold: 0.2 }
+      );
+
       observer.observe(sectionRef.current);
-    }
 
-    return () => observer.disconnect();
-  }, []);
+      return () => observer.disconnect();
+    });
+
+    return () => cancelAnimationFrame(raf);
+  }, [experiences]);
 
   if (!experiences || !activeTab) {
     return (
