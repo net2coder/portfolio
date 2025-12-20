@@ -35,15 +35,25 @@ const defaultExperiences = [
 const Experience = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
-  const [experiences, setExperiences] = useState<ExperienceType[]>([]);
+  const [experiences, setExperiences] = useState<ExperienceType[]>(defaultExperiences);
+  const [isLoading, setIsLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<string>('');
 
   useEffect(() => {
     const loadExperiences = async () => {
-      const data = await getExperiences();
-      if (data && data.length > 0) {
-        setExperiences(data);
-      } else {
-        setExperiences(defaultExperiences);
+      try {
+        const data = await getExperiences();
+        if (data && data.length > 0) {
+          setExperiences(data);
+          setActiveTab(data[0].id);
+        } else {
+          setActiveTab(defaultExperiences[0].id);
+        }
+      } catch (error) {
+        console.error('Error loading experiences:', error);
+        setActiveTab(defaultExperiences[0].id);
+      } finally {
+        setIsLoading(false);
       }
     };
     loadExperiences();
@@ -65,7 +75,18 @@ const Experience = () => {
     return () => observer.disconnect();
   }, []);
 
-  if (experiences.length === 0) return null;
+  if (isLoading) {
+    return (
+      <section className="min-h-screen py-20 px-6 md:px-16 lg:px-24 pt-32">
+        <h2 className="section-heading">
+          <span className="number">02.</span> Where I've Worked
+        </h2>
+        <div className="max-w-3xl mx-auto flex justify-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section ref={sectionRef} className="min-h-screen py-20 px-6 md:px-16 lg:px-24 pt-32">
@@ -79,7 +100,7 @@ const Experience = () => {
           isVisible && "opacity-100 translate-y-0"
         )}
       >
-        <Tabs defaultValue={experiences[0]?.id} className="w-full">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="flex flex-wrap sm:flex-nowrap mb-6 bg-transparent h-auto">
             {experiences.map((exp) => (
               <TabsTrigger 
