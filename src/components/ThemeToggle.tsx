@@ -2,46 +2,34 @@
 import React, { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Sun, Moon } from 'lucide-react';
-
-type Theme = 'light' | 'dark';
+import { useTheme } from 'next-themes';
 
 const ThemeToggle: React.FC = () => {
-  const [theme, setTheme] = useState<Theme>('dark');
+  const { theme, setTheme, resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
   
   useEffect(() => {
-    // Check if user has previously set theme
-    const savedTheme = localStorage.getItem('portfolio-theme');
-    if (savedTheme) {
-      setTheme(savedTheme as Theme);
-    } else {
-      // Check for system preference
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      setTheme(prefersDark ? 'dark' : 'light');
-    }
+    setMounted(true);
   }, []);
   
-  useEffect(() => {
-    // Update document with selected theme
-    const htmlElement = document.documentElement;
-    
-    if (theme === 'light') {
-      htmlElement.classList.remove('dark');
-      htmlElement.classList.add('light');
-      htmlElement.classList.remove('dark-theme');
-      htmlElement.classList.add('light-theme');
-    } else {
-      htmlElement.classList.add('dark');
-      htmlElement.classList.remove('light');
-      htmlElement.classList.add('dark-theme');
-      htmlElement.classList.remove('light-theme');
-    }
-    
-    // Store preference
-    localStorage.setItem('portfolio-theme', theme);
-  }, [theme]);
+  // Avoid hydration mismatch
+  if (!mounted) {
+    return (
+      <Button
+        variant="ghost"
+        size="icon"
+        className="text-portfolio-slate hover:text-portfolio-primary hover:bg-transparent"
+        aria-label="Toggle theme"
+      >
+        <Moon size={20} />
+      </Button>
+    );
+  }
+  
+  const isDark = resolvedTheme === 'dark';
   
   const toggleTheme = () => {
-    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+    setTheme(isDark ? 'light' : 'dark');
   };
   
   return (
@@ -50,9 +38,9 @@ const ThemeToggle: React.FC = () => {
       size="icon"
       onClick={toggleTheme}
       className="text-portfolio-slate hover:text-portfolio-primary hover:bg-transparent"
-      aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+      aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
     >
-      {theme === 'dark' ? (
+      {isDark ? (
         <Sun size={20} className="transition-all duration-300 hover:rotate-45" />
       ) : (
         <Moon size={20} className="transition-all duration-300" />

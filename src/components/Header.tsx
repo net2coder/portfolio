@@ -5,24 +5,34 @@ import { Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import ThemeToggle from './ThemeToggle';
-import LanguageSelector from './LanguageSelector';
+import { getResumeInfo } from '@/services/sidebarService';
 
 const navLinks = [
-  { name: '01. Portfolio', href: '/portfolio' },
-  { name: '02. About', href: '/about' },
-  { name: '03. Experience', href: '/experience' },
-  { name: '04. Projects', href: '/projects' },
-  { name: '05. Contact', href: '/contact' }
+  { name: '01. About', href: '/about' },
+  { name: '02. Experience', href: '/experience' },
+  { name: '03. Projects', href: '/projects' },
+  { name: '04. Contact', href: '/contact' }
 ];
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [resumeUrl, setResumeUrl] = useState<string | null>(null);
   const location = useLocation();
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
   };
+
+  useEffect(() => {
+    const loadResumeUrl = async () => {
+      const resumeInfo = await getResumeInfo();
+      if (resumeInfo?.file_url) {
+        setResumeUrl(resumeInfo.file_url);
+      }
+    };
+    loadResumeUrl();
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -78,13 +88,14 @@ const Header = () => {
           
           <div className="flex items-center ml-4 space-x-2">
             <ThemeToggle />
-            <LanguageSelector />
-            <Button
-              className="bg-transparent hover:bg-transparent text-portfolio-primary border border-portfolio-primary hover:shadow-[4px_4px_0px_0px_rgba(100,255,218,0.15)] transition duration-200 rounded px-4 py-2 text-sm ml-4"
-              asChild
-            >
-              <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
-            </Button>
+            {resumeUrl && (
+              <Button
+                className="bg-transparent hover:bg-transparent text-portfolio-primary border border-portfolio-primary hover:shadow-[4px_4px_0px_0px_rgba(100,255,218,0.15)] transition duration-200 rounded px-4 py-2 text-sm ml-4"
+                asChild
+              >
+                <a href={resumeUrl} target="_blank" rel="noopener noreferrer">Resume</a>
+              </Button>
+            )}
           </div>
         </nav>
 
@@ -123,16 +134,14 @@ const Header = () => {
             </Link>
           ))}
           
-          <div className="flex items-center space-x-4 mt-4">
-            <LanguageSelector />
-          </div>
-          
-          <Button
-            className="mt-4 bg-transparent hover:bg-transparent text-portfolio-primary border border-portfolio-primary rounded px-6 py-3 text-base w-full"
-            asChild
-          >
-            <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
-          </Button>
+          {resumeUrl && (
+            <Button
+              className="mt-4 bg-transparent hover:bg-transparent text-portfolio-primary border border-portfolio-primary rounded px-6 py-3 text-base w-full"
+              asChild
+            >
+              <a href={resumeUrl} target="_blank" rel="noopener noreferrer">Resume</a>
+            </Button>
+          )}
         </nav>
       </div>
       
