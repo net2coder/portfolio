@@ -99,8 +99,13 @@ export const getSiteContent = async <T>(section: string): Promise<T | null> => {
 export const updateSiteContent = async <T extends Record<string, any>>(section: string, content: T): Promise<boolean> => {
   const { error } = await supabase
     .from('site_content')
-    .update({ content })
-    .eq('section', section);
+    .upsert({ 
+      section, 
+      content,
+      updated_at: new Date().toISOString()
+    }, { 
+      onConflict: 'section' 
+    });
   
   if (error) {
     console.error('Error updating site content:', error);
