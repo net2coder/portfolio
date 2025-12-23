@@ -50,8 +50,10 @@ export type Database = {
           created_at: string
           date_range: string
           id: string
+          location: string | null
           responsibilities: string[]
           sort_order: number
+          technologies: string[] | null
           title: string
           updated_at: string
         }
@@ -60,8 +62,10 @@ export type Database = {
           created_at?: string
           date_range: string
           id?: string
+          location?: string | null
           responsibilities?: string[]
           sort_order?: number
+          technologies?: string[] | null
           title: string
           updated_at?: string
         }
@@ -70,8 +74,10 @@ export type Database = {
           created_at?: string
           date_range?: string
           id?: string
+          location?: string | null
           responsibilities?: string[]
           sort_order?: number
+          technologies?: string[] | null
           title?: string
           updated_at?: string
         }

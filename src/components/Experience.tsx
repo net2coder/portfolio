@@ -3,12 +3,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from '@/lib/utils';
 import { getExperiences, Experience as ExperienceType } from '@/services/contentService';
 
-const defaultExperiences = [
+const defaultExperiences: ExperienceType[] = [
   {
     id: "company1",
     company: "Google",
     title: "Senior Software Engineer",
     date_range: "January 2021 - Present",
+    location: "Remote",
+    technologies: ["React", "TypeScript", "Go"],
     responsibilities: [
       "Led the development of multiple features for Google Cloud Platform using React, TypeScript, and Go",
       "Optimized front-end performance resulting in 30% faster load times",
@@ -22,6 +24,8 @@ const defaultExperiences = [
     company: "Microsoft",
     title: "Full Stack Developer",
     date_range: "June 2018 - December 2020",
+    location: "Seattle, USA",
+    technologies: ["React", "Node.js", "SQL Server"],
     responsibilities: [
       "Developed and maintained web applications using React, Node.js, and SQL Server",
       "Implemented CI/CD pipelines using Azure DevOps to streamline deployment processes",
