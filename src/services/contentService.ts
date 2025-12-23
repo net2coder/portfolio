@@ -31,6 +31,8 @@ export interface Experience {
   title: string;
   date_range: string;
   responsibilities: string[];
+  location: string;
+  technologies: string[];
   sort_order: number;
 }
 

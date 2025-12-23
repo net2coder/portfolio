@@ -20,7 +20,9 @@ const ExperienceEditor: React.FC = () => {
     company: '',
     title: '',
     date_range: '',
+    location: '',
     responsibilities: [''],
+    technologies: [''],
     sort_order: 0
   };
 
@@ -45,9 +47,10 @@ const ExperienceEditor: React.FC = () => {
 
     setSaving(true);
     const cleanedResponsibilities = formData.responsibilities.filter(r => r.trim() !== '');
+    const cleanedTechnologies = formData.technologies.filter(t => t.trim() !== '');
 
     if (editingExp) {
-      const success = await updateExperience(editingExp.id, { ...formData, responsibilities: cleanedResponsibilities });
+      const success = await updateExperience(editingExp.id, { ...formData, responsibilities: cleanedResponsibilities, technologies: cleanedTechnologies });
       if (success) {
         toast.success('Experience updated successfully');
         loadExperiences();
@@ -55,7 +58,7 @@ const ExperienceEditor: React.FC = () => {
         toast.error('Failed to update experience');
       }
     } else {
-      const newExp = await createExperience({ ...formData, responsibilities: cleanedResponsibilities, sort_order: experiences.length + 1 });
+      const newExp = await createExperience({ ...formData, responsibilities: cleanedResponsibilities, technologies: cleanedTechnologies, sort_order: experiences.length + 1 });
       if (newExp) {
         toast.success('Experience added successfully');
         loadExperiences();
@@ -87,7 +90,9 @@ const ExperienceEditor: React.FC = () => {
       company: exp.company,
       title: exp.title,
       date_range: exp.date_range,
+      location: exp.location || '',
       responsibilities: exp.responsibilities.length > 0 ? exp.responsibilities : [''],
+      technologies: exp.technologies?.length > 0 ? exp.technologies : [''],
       sort_order: exp.sort_order
     });
     setIsDialogOpen(true);
@@ -112,6 +117,21 @@ const ExperienceEditor: React.FC = () => {
   const removeResponsibility = (index: number) => {
     const newResponsibilities = formData.responsibilities.filter((_, i) => i !== index);
     setFormData({ ...formData, responsibilities: newResponsibilities.length > 0 ? newResponsibilities : [''] });
+  };
+
+  const addTechnology = () => {
+    setFormData({ ...formData, technologies: [...formData.technologies, ''] });
+  };
+
+  const updateTechnology = (index: number, value: string) => {
+    const newTechnologies = [...formData.technologies];
+    newTechnologies[index] = value;
+    setFormData({ ...formData, technologies: newTechnologies });
+  };
+
+  const removeTechnology = (index: number) => {
+    const newTechnologies = formData.technologies.filter((_, i) => i !== index);
+    setFormData({ ...formData, technologies: newTechnologies.length > 0 ? newTechnologies : [''] });
   };
 
   if (loading) {
@@ -179,13 +199,23 @@ const ExperienceEditor: React.FC = () => {
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <Label>Date Range *</Label>
-                <Input
-                  value={formData.date_range}
-                  onChange={(e) => setFormData({ ...formData, date_range: e.target.value })}
-                  placeholder="January 2021 - Present"
-                />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Date Range *</Label>
+                  <Input
+                    value={formData.date_range}
+                    onChange={(e) => setFormData({ ...formData, date_range: e.target.value })}
+                    placeholder="January 2021 - Present"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Location</Label>
+                  <Input
+                    value={formData.location}
+                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                    placeholder="Remote, New Delhi, etc."
+                  />
+                </div>
               </div>
 
               <div className="space-y-2">
@@ -204,6 +234,28 @@ const ExperienceEditor: React.FC = () => {
                       className="flex-1"
                     />
                     <Button variant="ghost" size="icon" onClick={() => removeResponsibility(index)}>
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label>Technologies</Label>
+                  <Button variant="outline" size="sm" onClick={addTechnology}>
+                    <Plus className="h-4 w-4 mr-1" /> Add
+                  </Button>
+                </div>
+                {formData.technologies.map((tech, index) => (
+                  <div key={index} className="flex gap-2">
+                    <Input
+                      value={tech}
+                      onChange={(e) => updateTechnology(index, e.target.value)}
+                      placeholder={`Technology ${index + 1}`}
+                      className="flex-1"
+                    />
+                    <Button variant="ghost" size="icon" onClick={() => removeTechnology(index)}>
                       <X className="h-4 w-4" />
                     </Button>
                   </div>
