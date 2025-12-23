@@ -26,18 +26,24 @@ const AdminDashboard = () => {
   
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[hsl(var(--admin-bg))]">
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'linear-gradient(135deg, hsl(217 33% 10%) 0%, hsl(217 45% 6%) 100%)' }}>
         <motion.div 
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           className="flex flex-col items-center gap-4"
         >
           <div className="relative">
-            <div className="h-12 w-12 rounded-2xl admin-gradient-bg flex items-center justify-center shadow-lg shadow-primary/30">
-              <Loader2 className="h-6 w-6 animate-spin text-primary-foreground" />
+            <div 
+              className="h-14 w-14 rounded-lg flex items-center justify-center"
+              style={{ 
+                background: 'linear-gradient(135deg, hsl(166 100% 70%), hsl(180 75% 50%))',
+                boxShadow: '0 8px 30px hsl(166 100% 70% / 0.3)'
+              }}
+            >
+              <Loader2 className="h-7 w-7 animate-spin" style={{ color: 'hsl(217 45% 10%)' }} />
             </div>
           </div>
-          <p className="text-muted-foreground font-medium">Loading dashboard...</p>
+          <p className="font-medium" style={{ color: 'hsl(217 15% 55%)' }}>Loading dashboard...</p>
         </motion.div>
       </div>
     );
@@ -49,7 +55,7 @@ const AdminDashboard = () => {
   
   return (
     <SidebarProvider defaultOpen={true}>
-      <div className="flex min-h-screen w-full bg-[hsl(var(--admin-bg))]">
+      <div className="flex min-h-screen w-full" style={{ background: 'linear-gradient(135deg, hsl(217 33% 10%) 0%, hsl(217 45% 8%) 100%)' }}>
         <AdminSidebar />
         
         <div className="flex flex-1 flex-col min-w-0">
@@ -81,11 +87,11 @@ const AdminDashboard = () => {
           closeButton
           toastOptions={{
             style: { 
-              background: 'hsl(var(--card))',
-              color: 'hsl(var(--card-foreground))',
-              border: '1px solid hsl(var(--border) / 0.5)',
-              borderRadius: '1rem',
-              boxShadow: '0 10px 40px -10px hsl(var(--primary) / 0.15)',
+              background: 'hsl(217 45% 13%)',
+              color: 'hsl(210 40% 95%)',
+              border: '1px solid hsl(217 30% 20%)',
+              borderRadius: '0.5rem',
+              boxShadow: '0 10px 40px -10px hsl(0 0% 0% / 0.5)',
             }
           }}
         />

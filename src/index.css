@@ -38,26 +38,26 @@
 
     --radius: 0.625rem;
 
-    /* Admin specific tokens */
-    --admin-bg: 220 25% 97%;
-    --admin-sidebar: 0 0% 100%;
-    --admin-card: 0 0% 100%;
-    --admin-accent: 220 90% 56%;
-    --admin-success: 152 82% 39%;
+    /* Admin specific tokens - matching portfolio dark theme */
+    --admin-bg: 217 33% 10%;
+    --admin-sidebar: 217 45% 12%;
+    --admin-card: 217 45% 15%;
+    --admin-accent: 166 100% 70%;
+    --admin-success: 152 82% 45%;
     --admin-warning: 38 92% 50%;
     --admin-info: 199 89% 48%;
-    --admin-gradient-start: 220 90% 56%;
-    --admin-gradient-end: 262 83% 58%;
-    --admin-glow: 220 90% 56%;
+    --admin-gradient-start: 166 100% 70%;
+    --admin-gradient-end: 180 75% 50%;
+    --admin-glow: 166 100% 70%;
 
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 220 9% 46%;
-    --sidebar-primary: 220 90% 56%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 14% 96%;
-    --sidebar-accent-foreground: 220 9% 30%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 220 90% 56%;
+    --sidebar-background: 217 45% 12%;
+    --sidebar-foreground: 217 15% 65%;
+    --sidebar-primary: 166 100% 70%;
+    --sidebar-primary-foreground: 217 45% 10%;
+    --sidebar-accent: 217 45% 18%;
+    --sidebar-accent-foreground: 210 40% 90%;
+    --sidebar-border: 217 30% 20%;
+    --sidebar-ring: 166 100% 70%;
   }
 
   .dark {
@@ -90,25 +90,25 @@
     --ring: 220 90% 60%;
 
     /* Admin specific tokens - dark */
-    --admin-bg: 222 47% 5%;
-    --admin-sidebar: 222 47% 7%;
-    --admin-card: 222 47% 9%;
-    --admin-accent: 220 90% 60%;
+    --admin-bg: 217 33% 8%;
+    --admin-sidebar: 217 45% 10%;
+    --admin-card: 217 45% 13%;
+    --admin-accent: 166 100% 70%;
     --admin-success: 152 76% 45%;
     --admin-warning: 38 92% 50%;
     --admin-info: 199 89% 48%;
-    --admin-gradient-start: 220 90% 60%;
-    --admin-gradient-end: 262 83% 62%;
-    --admin-glow: 220 90% 60%;
+    --admin-gradient-start: 166 100% 70%;
+    --admin-gradient-end: 180 75% 50%;
+    --admin-glow: 166 100% 70%;
     
-    --sidebar-background: 222 47% 7%;
-    --sidebar-foreground: 210 40% 80%;
-    --sidebar-primary: 220 90% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 222 47% 12%;
+    --sidebar-background: 217 45% 10%;
+    --sidebar-foreground: 217 15% 70%;
+    --sidebar-primary: 166 100% 70%;
+    --sidebar-primary-foreground: 217 45% 10%;
+    --sidebar-accent: 217 45% 16%;
     --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 222 47% 14%;
-    --sidebar-ring: 220 90% 60%;
+    --sidebar-border: 217 30% 18%;
+    --sidebar-ring: 166 100% 70%;
   }
 }
 
@@ -207,34 +207,57 @@
     @apply overflow-y-scroll;
   }
 
-  /* Admin panel specific styles */
+  /* Admin panel specific styles - Portfolio Dark Theme */
   .admin-layout {
-    @apply bg-[hsl(var(--admin-bg))] min-h-screen;
+    @apply min-h-screen;
+    background: linear-gradient(135deg, hsl(217 33% 10%) 0%, hsl(217 45% 8%) 100%);
   }
 
   .admin-card {
-    @apply bg-card border border-border/50 rounded-2xl shadow-sm transition-all duration-300 ease-out;
+    @apply rounded-lg border transition-all duration-300 ease-out;
+    background: hsl(217 45% 15% / 0.8);
+    border-color: hsl(217 30% 25% / 0.5);
+    backdrop-filter: blur(8px);
   }
 
   .admin-card:hover {
-    @apply shadow-lg shadow-primary/5 border-border;
+    border-color: hsl(166 100% 70% / 0.3);
+    box-shadow: 0 0 30px hsl(166 100% 70% / 0.1);
     transform: translateY(-2px);
   }
 
   .admin-input {
-    @apply bg-background border-border/60 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200;
+    @apply rounded-md transition-all duration-200;
+    background: hsl(217 45% 12%);
+    border-color: hsl(217 30% 25%);
+  }
+
+  .admin-input:focus {
+    border-color: hsl(166 100% 70%);
+    box-shadow: 0 0 0 2px hsl(166 100% 70% / 0.2);
   }
 
   .admin-btn {
-    @apply font-medium transition-all duration-300 rounded-xl;
+    @apply font-medium transition-all duration-300 rounded-md;
   }
 
   .admin-btn-primary {
-    @apply bg-gradient-to-r from-[hsl(var(--admin-gradient-start))] to-[hsl(var(--admin-gradient-end))] text-primary-foreground hover:opacity-90 shadow-md hover:shadow-lg hover:shadow-primary/25;
+    background: hsl(166 100% 70%);
+    color: hsl(217 45% 10%);
+  }
+
+  .admin-btn-primary:hover {
+    box-shadow: 0 4px 20px hsl(166 100% 70% / 0.4);
+    transform: translateY(-1px);
   }
 
   .admin-btn-secondary {
-    @apply bg-secondary text-secondary-foreground hover:bg-secondary/80;
+    background: hsl(217 45% 20%);
+    color: hsl(210 40% 90%);
+  }
+
+  .admin-btn-secondary:hover {
+    background: hsl(217 45% 25%);
   }
 
   .admin-btn-ghost {
@@ -246,11 +269,12 @@
   }
 
   .gradient-text {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-[hsl(var(--admin-gradient-start))] to-[hsl(var(--admin-gradient-end))];
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, hsl(166 100% 70%), hsl(180 75% 50%));
   }
 
   .admin-gradient-bg {
-    @apply bg-gradient-to-br from-[hsl(var(--admin-gradient-start))] to-[hsl(var(--admin-gradient-end))];
+    background: linear-gradient(135deg, hsl(166 100% 70%), hsl(180 75% 50%));
   }
 
   .shimmer {
@@ -258,41 +282,36 @@
   }
 
   .glass-card {
-    @apply bg-white/5 backdrop-blur-md border border-white/10 shadow-lg;
+    background: hsl(217 45% 15% / 0.6);
+    backdrop-filter: blur(12px);
+    border: 1px solid hsl(217 30% 25% / 0.5);
   }
 
   .btn-glow:hover {
-    @apply shadow-[0_0_25px] shadow-primary/40;
+    box-shadow: 0 0 25px hsl(166 100% 70% / 0.4);
   }
 
   /* Admin sidebar active states */
   .admin-nav-item {
-    @apply flex items-center gap-3 px-3 py-2.5 rounded-xl text-muted-foreground transition-all duration-300 ease-out relative overflow-hidden;
-  }
-
-  .admin-nav-item::before {
-    content: '';
-    @apply absolute inset-0 opacity-0 transition-opacity duration-300;
-    background: linear-gradient(135deg, hsl(var(--admin-gradient-start) / 0.1), hsl(var(--admin-gradient-end) / 0.1));
-  }
-
-  .admin-nav-item:hover::before {
-    @apply opacity-100;
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-md transition-all duration-300 ease-out relative overflow-hidden;
+    color: hsl(217 15% 65%);
   }
 
   .admin-nav-item:hover {
-    @apply text-foreground;
+    background: hsl(217 45% 20% / 0.6);
+    color: hsl(210 40% 90%);
   }
 
   .admin-nav-item.active {
-    @apply text-primary font-medium;
-    background: linear-gradient(135deg, hsl(var(--admin-gradient-start) / 0.15), hsl(var(--admin-gradient-end) / 0.1));
+    background: hsl(166 100% 70% / 0.1);
+    color: hsl(166 100% 70%);
+    font-weight: 500;
   }
 
   .admin-nav-item.active::after {
     content: '';
-    @apply absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-r-full;
-    background: linear-gradient(180deg, hsl(var(--admin-gradient-start)), hsl(var(--admin-gradient-end)));
+    @apply absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-6 rounded-r-full;
+    background: hsl(166 100% 70%);
   }
 
   /* Admin stat cards */
@@ -302,16 +321,18 @@
 
   .admin-stat-card::before {
     content: '';
-    @apply absolute top-0 right-0 w-32 h-32 opacity-5 rounded-full -translate-y-1/2 translate-x-1/2;
-    background: linear-gradient(135deg, hsl(var(--admin-gradient-start)), hsl(var(--admin-gradient-end)));
+    @apply absolute top-0 right-0 w-32 h-32 opacity-10 rounded-full -translate-y-1/2 translate-x-1/2;
+    background: linear-gradient(135deg, hsl(166 100% 70%), hsl(180 75% 50%));
   }
 
   .admin-stat-value {
-    @apply text-3xl font-bold text-foreground;
+    @apply text-3xl font-bold;
+    color: hsl(210 40% 95%);
   }
 
   .admin-stat-label {
-    @apply text-sm text-muted-foreground;
+    @apply text-sm;
+    color: hsl(217 15% 55%);
   }
 
   /* Admin table styles */
@@ -320,11 +341,14 @@
   }
 
   .admin-table th {
-    @apply text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider py-3.5 px-4 bg-muted/40;
+    @apply text-left text-xs font-semibold uppercase tracking-wider py-3.5 px-4;
+    background: hsl(217 45% 12%);
+    color: hsl(217 15% 55%);
   }
 
   .admin-table td {
-    @apply py-4 px-4 border-b border-border/50;
+    @apply py-4 px-4;
+    border-bottom: 1px solid hsl(217 30% 20% / 0.5);
   }
 
   .admin-table tr:last-child td {
@@ -336,13 +360,13 @@
   }
 
   .admin-table tr:hover td {
-    @apply bg-muted/20;
+    background: hsl(217 45% 18% / 0.5);
   }
 
   /* Admin header glow effect */
   .admin-header-glow {
-    @apply absolute inset-0 opacity-30;
-    background: radial-gradient(ellipse 50% 100% at 50% -20%, hsl(var(--admin-gradient-start) / 0.15), transparent);
+    @apply absolute inset-0 opacity-40;
+    background: radial-gradient(ellipse 50% 100% at 50% -20%, hsl(166 100% 70% / 0.1), transparent);
   }
 
   /* Notification badge pulse */

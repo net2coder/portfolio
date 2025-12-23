@@ -1,22 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { 
   Settings as SettingsIcon, 
   Moon, 
   Sun, 
   Laptop, 
-  BellRing, 
-  Bell, 
-  Mail,
   Lock,
-  Globe,
   UserCog,
-  Database,
-  CloudCog,
-  MonitorSmartphone,
-  Share2,
   Palette,
-  Check
+  Check,
+  Eye,
+  EyeOff,
+  Save,
+  Loader2
 } from 'lucide-react';
 import { 
   Card, 
@@ -35,31 +31,32 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { toast } from 'sonner';
-import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { useAdmin } from '@/contexts/AdminContext';
+import { supabase } from '@/integrations/supabase/client';
+import { useTheme } from 'next-themes';
 
 const Settings = () => {
-  const [emailNotifications, setEmailNotifications] = useState(true);
-  const [pushNotifications, setPushNotifications] = useState(true);
-  const [theme, setTheme] = useState('system');
+  const { user } = useAdmin();
+  const { theme, setTheme } = useTheme();
   const [isLoading, setIsLoading] = useState(false);
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
-  // Animation variants
+  // Password change state
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordLoading, setPasswordLoading] = useState(false);
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
+      transition: { staggerChildren: 0.1 }
     }
   };
 
@@ -68,393 +65,314 @@ const Settings = () => {
     visible: {
       opacity: 1,
       y: 0,
-      transition: {
-        type: "spring",
-        stiffness: 260,
-        damping: 20
-      }
+      transition: { type: "spring", stiffness: 260, damping: 20 }
     }
   };
 
-  const handleSaveSettings = () => {
-    setIsLoading(true);
-    
-    // Simulate API call
-    setTimeout(() => {
-      toast.success('Settings saved successfully', {
-        description: 'Your preferences have been updated.',
+  const handlePasswordChange = async () => {
+    if (!newPassword || !confirmPassword) {
+      toast.error('Please fill in all password fields');
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      toast.error('New passwords do not match');
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      toast.error('Password must be at least 6 characters');
+      return;
+    }
+
+    setPasswordLoading(true);
+    try {
+      const { error } = await supabase.auth.updateUser({
+        password: newPassword
       });
-      setIsLoading(false);
-    }, 800);
+
+      if (error) {
+        toast.error('Failed to update password', {
+          description: error.message,
+        });
+      } else {
+        toast.success('Password updated successfully');
+        setCurrentPassword('');
+        setNewPassword('');
+        setConfirmPassword('');
+      }
+    } catch (error) {
+      toast.error('An error occurred while updating password');
+    } finally {
+      setPasswordLoading(false);
+    }
   };
+
+  const handleSavePreferences = () => {
+    setIsLoading(true);
+    setTimeout(() => {
+      toast.success('Preferences saved successfully');
+      setIsLoading(false);
+    }, 500);
+  };
+
+  const colorSchemes = [
+    { name: 'Cyan', color: 'hsl(166 100% 70%)' },
+    { name: 'Blue', color: 'hsl(220 90% 60%)' },
+    { name: 'Purple', color: 'hsl(262 83% 58%)' },
+    { name: 'Rose', color: 'hsl(350 89% 60%)' },
+  ];
+
+  const [selectedColor, setSelectedColor] = useState(0);
 
   return (
     <motion.div
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="space-y-6"
+      className="space-y-6 max-w-4xl"
     >
       <motion.div variants={itemVariants}>
-        <div className="flex items-center gap-3">
-          <SettingsIcon className="h-6 w-6 text-primary" />
+        <div className="flex items-center gap-3 mb-8">
+          <div className="h-12 w-12 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg, hsl(166 100% 70%), hsl(180 75% 50%))' }}>
+            <SettingsIcon className="h-6 w-6" style={{ color: 'hsl(217 45% 10%)' }} />
+          </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
-            <p className="text-muted-foreground">
-              Manage your account settings and preferences
+            <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'hsl(210 40% 95%)' }}>Settings</h1>
+            <p style={{ color: 'hsl(217 15% 55%)' }}>
+              Manage your account and preferences
             </p>
           </div>
         </div>
       </motion.div>
 
       <motion.div variants={itemVariants}>
-        <Tabs defaultValue="general" className="w-full">
-          <TabsList className="grid grid-cols-2 md:grid-cols-4 lg:w-[600px] mb-6">
-            <TabsTrigger value="general" className="flex gap-2 items-center">
-              <UserCog className="h-4 w-4" /> General
+        <Tabs defaultValue="account" className="w-full">
+          <TabsList className="grid grid-cols-2 w-full max-w-md mb-6 p-1" style={{ background: 'hsl(217 45% 12%)' }}>
+            <TabsTrigger 
+              value="account" 
+              className="flex gap-2 items-center data-[state=active]:text-[hsl(166,100%,70%)]"
+              style={{ color: 'hsl(217 15% 55%)' }}
+            >
+              <UserCog className="h-4 w-4" /> Account
             </TabsTrigger>
-            <TabsTrigger value="appearance" className="flex gap-2 items-center">
+            <TabsTrigger 
+              value="appearance" 
+              className="flex gap-2 items-center data-[state=active]:text-[hsl(166,100%,70%)]"
+              style={{ color: 'hsl(217 15% 55%)' }}
+            >
               <Palette className="h-4 w-4" /> Appearance
-            </TabsTrigger>
-            <TabsTrigger value="notifications" className="flex gap-2 items-center">
-              <BellRing className="h-4 w-4" /> Notifications
-            </TabsTrigger>
-            <TabsTrigger value="advanced" className="flex gap-2 items-center">
-              <Database className="h-4 w-4" /> Advanced
             </TabsTrigger>
           </TabsList>
           
-          <TabsContent value="general" className="space-y-4">
-            <Card className="border-border/40 shadow-sm settings-card">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Globe className="h-5 w-5 text-primary" /> 
+          <TabsContent value="account" className="space-y-4">
+            {/* Profile Card */}
+            <Card className="admin-card border-0">
+              <CardHeader className="pb-4">
+                <CardTitle className="flex items-center gap-2 text-lg" style={{ color: 'hsl(210 40% 95%)' }}>
+                  <UserCog className="h-5 w-5" style={{ color: 'hsl(166 100% 70%)' }} /> 
                   Profile Information
                 </CardTitle>
-                <CardDescription>
-                  Update your account settings and profile information
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="name">Display Name</Label>
-                    <Input id="name" placeholder="Your Name" defaultValue="Admin User" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
-                    <Input id="email" type="email" placeholder="admin@example.com" defaultValue="admin@example.com" />
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="role">Role</Label>
-                    <Select defaultValue="admin">
-                      <SelectTrigger id="role">
-                        <SelectValue placeholder="Select a role" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="admin">Administrator</SelectItem>
-                        <SelectItem value="editor">Editor</SelectItem>
-                        <SelectItem value="viewer">Viewer</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="language">Language</Label>
-                    <Select defaultValue="en">
-                      <SelectTrigger id="language">
-                        <SelectValue placeholder="Select language" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="en">English</SelectItem>
-                        <SelectItem value="fr">French</SelectItem>
-                        <SelectItem value="es">Spanish</SelectItem>
-                        <SelectItem value="de">German</SelectItem>
-                        <SelectItem value="it">Italian</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-              </CardContent>
-              <CardFooter className="flex justify-end">
-                <Button onClick={handleSaveSettings} disabled={isLoading}>
-                  {isLoading ? 'Saving...' : 'Save changes'}
-                </Button>
-              </CardFooter>
-            </Card>
-
-            <Card className="border-border/40 shadow-sm settings-card">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Lock className="h-5 w-5 text-primary" /> 
-                  Security
-                </CardTitle>
-                <CardDescription>
-                  Manage your security settings and login preferences
+                <CardDescription style={{ color: 'hsl(217 15% 55%)' }}>
+                  Your account details
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="password">Change Password</Label>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Input id="password" type="password" placeholder="Current password" />
-                    <Input id="new-password" type="password" placeholder="New password" />
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between rounded-lg border p-4">
-                  <div className="space-y-0.5">
-                    <Label className="text-base">Two-factor Authentication</Label>
-                    <p className="text-muted-foreground text-sm">
-                      Add an extra layer of security to your account
-                    </p>
-                  </div>
-                  <Badge variant="outline" className="border-amber-500/30 text-amber-500 bg-amber-500/10">
-                    Not Enabled
-                  </Badge>
+                  <Label style={{ color: 'hsl(210 40% 85%)' }}>Email Address</Label>
+                  <Input 
+                    value={user?.email || ''} 
+                    disabled 
+                    className="h-11"
+                    style={{ 
+                      background: 'hsl(217 45% 10%)', 
+                      borderColor: 'hsl(217 30% 20%)', 
+                      color: 'hsl(217 15% 55%)' 
+                    }}
+                  />
+                  <p className="text-xs" style={{ color: 'hsl(217 15% 45%)' }}>
+                    Contact support to change your email address
+                  </p>
                 </div>
               </CardContent>
-              <CardFooter className="flex justify-end">
-                <Button onClick={handleSaveSettings} disabled={isLoading}>
-                  {isLoading ? 'Saving...' : 'Save changes'}
+            </Card>
+
+            {/* Password Card */}
+            <Card className="admin-card border-0">
+              <CardHeader className="pb-4">
+                <CardTitle className="flex items-center gap-2 text-lg" style={{ color: 'hsl(210 40% 95%)' }}>
+                  <Lock className="h-5 w-5" style={{ color: 'hsl(166 100% 70%)' }} /> 
+                  Change Password
+                </CardTitle>
+                <CardDescription style={{ color: 'hsl(217 15% 55%)' }}>
+                  Update your password to keep your account secure
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label style={{ color: 'hsl(210 40% 85%)' }}>New Password</Label>
+                  <div className="relative">
+                    <Input 
+                      type={showNewPassword ? "text" : "password"}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Enter new password"
+                      className="h-11 pr-10"
+                      style={{ 
+                        background: 'hsl(217 45% 10%)', 
+                        borderColor: 'hsl(217 30% 25%)', 
+                        color: 'hsl(210 40% 95%)' 
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPassword(!showNewPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2"
+                      style={{ color: 'hsl(217 15% 45%)' }}
+                    >
+                      {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label style={{ color: 'hsl(210 40% 85%)' }}>Confirm New Password</Label>
+                  <div className="relative">
+                    <Input 
+                      type={showConfirmPassword ? "text" : "password"}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Confirm new password"
+                      className="h-11 pr-10"
+                      style={{ 
+                        background: 'hsl(217 45% 10%)', 
+                        borderColor: 'hsl(217 30% 25%)', 
+                        color: 'hsl(210 40% 95%)' 
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2"
+                      style={{ color: 'hsl(217 15% 45%)' }}
+                    >
+                      {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+              </CardContent>
+              <CardFooter>
+                <Button 
+                  onClick={handlePasswordChange} 
+                  disabled={passwordLoading || (!newPassword && !confirmPassword)}
+                  className="gap-2"
+                  style={{ 
+                    background: 'linear-gradient(135deg, hsl(166 100% 70%), hsl(180 75% 50%))',
+                    color: 'hsl(217 45% 10%)',
+                  }}
+                >
+                  {passwordLoading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Updating...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="h-4 w-4" />
+                      Update Password
+                    </>
+                  )}
                 </Button>
               </CardFooter>
             </Card>
           </TabsContent>
 
           <TabsContent value="appearance" className="space-y-4">
-            <Card className="border-border/40 shadow-sm settings-card">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Palette className="h-5 w-5 text-primary" /> 
-                  Theme Preferences
+            <Card className="admin-card border-0">
+              <CardHeader className="pb-4">
+                <CardTitle className="flex items-center gap-2 text-lg" style={{ color: 'hsl(210 40% 95%)' }}>
+                  <Palette className="h-5 w-5" style={{ color: 'hsl(166 100% 70%)' }} /> 
+                  Theme
                 </CardTitle>
-                <CardDescription>
-                  Customize the appearance of your dashboard
+                <CardDescription style={{ color: 'hsl(217 15% 55%)' }}>
+                  Choose your preferred appearance
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
-                <div className="space-y-4">
-                  <h3 className="text-lg font-medium">Theme Mode</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div 
-                      className={`flex flex-col items-center gap-2 p-4 rounded-lg border cursor-pointer transition-all
-                        ${theme === 'light' ? 'border-primary bg-primary/5' : 'border-border/40 hover:border-primary/40'}`}
-                      onClick={() => setTheme('light')}
+                <div className="grid grid-cols-3 gap-4">
+                  {[
+                    { value: 'light', icon: Sun, label: 'Light', iconColor: 'hsl(38 92% 50%)' },
+                    { value: 'dark', icon: Moon, label: 'Dark', iconColor: 'hsl(262 83% 58%)' },
+                    { value: 'system', icon: Laptop, label: 'System', iconColor: 'hsl(199 89% 48%)' },
+                  ].map((option) => (
+                    <button
+                      key={option.value}
+                      onClick={() => setTheme(option.value)}
+                      className="flex flex-col items-center gap-3 p-4 rounded-lg border-2 transition-all duration-200"
+                      style={{ 
+                        background: theme === option.value ? 'hsl(166 100% 70% / 0.1)' : 'hsl(217 45% 12%)',
+                        borderColor: theme === option.value ? 'hsl(166 100% 70%)' : 'hsl(217 30% 20%)',
+                      }}
                     >
-                      <div className="h-12 w-12 rounded-full bg-background flex items-center justify-center">
-                        <Sun className="h-6 w-6 text-amber-500" />
+                      <div 
+                        className="h-12 w-12 rounded-full flex items-center justify-center"
+                        style={{ background: 'hsl(217 45% 18%)' }}
+                      >
+                        <option.icon className="h-6 w-6" style={{ color: option.iconColor }} />
                       </div>
-                      <span className="font-medium">Light Mode</span>
-                    </div>
-                    <div 
-                      className={`flex flex-col items-center gap-2 p-4 rounded-lg border cursor-pointer transition-all
-                        ${theme === 'dark' ? 'border-primary bg-primary/5' : 'border-border/40 hover:border-primary/40'}`}
-                      onClick={() => setTheme('dark')}
-                    >
-                      <div className="h-12 w-12 rounded-full bg-background flex items-center justify-center">
-                        <Moon className="h-6 w-6 text-indigo-400" />
-                      </div>
-                      <span className="font-medium">Dark Mode</span>
-                    </div>
-                    <div 
-                      className={`flex flex-col items-center gap-2 p-4 rounded-lg border cursor-pointer transition-all
-                        ${theme === 'system' ? 'border-primary bg-primary/5' : 'border-border/40 hover:border-primary/40'}`}
-                      onClick={() => setTheme('system')}
-                    >
-                      <div className="h-12 w-12 rounded-full bg-background flex items-center justify-center">
-                        <Laptop className="h-6 w-6 text-blue-500" />
-                      </div>
-                      <span className="font-medium">System Default</span>
-                    </div>
-                  </div>
-                </div>
-                
-                <div className="space-y-3">
-                  <h3 className="text-lg font-medium">Color Scheme</h3>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="h-12 rounded-lg bg-[#7C3AED] cursor-pointer p-1.5">
-                      <div className="h-full rounded-md border-2 border-white flex items-center justify-center">
-                        <Check className="h-5 w-5 text-white" />
-                      </div>
-                    </div>
-                    <div className="h-12 rounded-lg bg-[#0891B2] cursor-pointer"></div>
-                    <div className="h-12 rounded-lg bg-[#10B981] cursor-pointer"></div>
-                    <div className="h-12 rounded-lg bg-[#F59E0B] cursor-pointer"></div>
-                  </div>
-                </div>
-                
-                <div className="flex items-center justify-between rounded-lg border p-4">
-                  <div className="space-y-0.5">
-                    <Label className="text-base">Reduced Motion</Label>
-                    <p className="text-muted-foreground text-sm">
-                      Reduce the motion of the user interface
-                    </p>
-                  </div>
-                  <Switch defaultChecked={false} />
+                      <span className="font-medium text-sm" style={{ color: 'hsl(210 40% 90%)' }}>
+                        {option.label}
+                      </span>
+                      {theme === option.value && (
+                        <div 
+                          className="h-5 w-5 rounded-full flex items-center justify-center"
+                          style={{ background: 'hsl(166 100% 70%)' }}
+                        >
+                          <Check className="h-3 w-3" style={{ color: 'hsl(217 45% 10%)' }} />
+                        </div>
+                      )}
+                    </button>
+                  ))}
                 </div>
 
-                <div className="flex items-center justify-between rounded-lg border p-4">
-                  <div className="space-y-0.5">
-                    <Label className="text-base">Compact Mode</Label>
-                    <p className="text-muted-foreground text-sm">
-                      Make the UI more compact with smaller elements
-                    </p>
-                  </div>
-                  <Switch defaultChecked={false} />
-                </div>
-              </CardContent>
-              <CardFooter className="flex justify-end">
-                <Button onClick={handleSaveSettings} disabled={isLoading}>
-                  {isLoading ? 'Saving...' : 'Save changes'}
-                </Button>
-              </CardFooter>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="notifications" className="space-y-4">
-            <Card className="border-border/40 shadow-sm settings-card">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Bell className="h-5 w-5 text-primary" /> 
-                  Notification Preferences
-                </CardTitle>
-                <CardDescription>
-                  Configure how and when you receive notifications
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center justify-between rounded-lg border p-4">
-                  <div className="space-y-0.5">
-                    <Label className="text-base">Email Notifications</Label>
-                    <p className="text-muted-foreground text-sm">
-                      Receive notifications via email
-                    </p>
-                  </div>
-                  <Switch 
-                    checked={emailNotifications} 
-                    onCheckedChange={setEmailNotifications} 
-                    className="data-[state=checked]:bg-primary"
-                  />
-                </div>
-                
-                <div className="flex items-center justify-between rounded-lg border p-4">
-                  <div className="space-y-0.5">
-                    <Label className="text-base">Push Notifications</Label>
-                    <p className="text-muted-foreground text-sm">
-                      Receive notifications in the browser
-                    </p>
-                  </div>
-                  <Switch 
-                    checked={pushNotifications} 
-                    onCheckedChange={setPushNotifications}
-                    className="data-[state=checked]:bg-primary" 
-                  />
-                </div>
-                
-                <div className="space-y-2">
-                  <h3 className="text-lg font-medium">Notification Types</h3>
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between rounded-lg border p-4">
-                      <div className="flex items-center gap-3">
-                        <div className="h-9 w-9 rounded-full bg-blue-500/10 flex items-center justify-center">
-                          <Mail className="h-5 w-5 text-blue-500" />
-                        </div>
-                        <div>
-                          <p className="font-medium">New Contact Messages</p>
-                          <p className="text-muted-foreground text-sm">When visitors send you messages</p>
-                        </div>
-                      </div>
-                      <Switch defaultChecked className="data-[state=checked]:bg-primary" />
+                <div className="pt-4 space-y-4">
+                  <div 
+                    className="flex items-center justify-between rounded-lg p-4"
+                    style={{ background: 'hsl(217 45% 12%)', border: '1px solid hsl(217 30% 20%)' }}
+                  >
+                    <div className="space-y-0.5">
+                      <Label className="text-base" style={{ color: 'hsl(210 40% 90%)' }}>Reduced Motion</Label>
+                      <p className="text-sm" style={{ color: 'hsl(217 15% 55%)' }}>
+                        Minimize animations throughout the interface
+                      </p>
                     </div>
-                    <div className="flex items-center justify-between rounded-lg border p-4">
-                      <div className="flex items-center gap-3">
-                        <div className="h-9 w-9 rounded-full bg-green-500/10 flex items-center justify-center">
-                          <CloudCog className="h-5 w-5 text-green-500" />
-                        </div>
-                        <div>
-                          <p className="font-medium">Deployment Updates</p>
-                          <p className="text-muted-foreground text-sm">When your site is deployed</p>
-                        </div>
-                      </div>
-                      <Switch defaultChecked className="data-[state=checked]:bg-primary" />
-                    </div>
-                    <div className="flex items-center justify-between rounded-lg border p-4">
-                      <div className="flex items-center gap-3">
-                        <div className="h-9 w-9 rounded-full bg-red-500/10 flex items-center justify-center">
-                          <Share2 className="h-5 w-5 text-red-500" />
-                        </div>
-                        <div>
-                          <p className="font-medium">Social Interactions</p>
-                          <p className="text-muted-foreground text-sm">When someone interacts with your posts</p>
-                        </div>
-                      </div>
-                      <Switch defaultChecked={false} className="data-[state=checked]:bg-primary" />
-                    </div>
+                    <Switch 
+                      checked={reducedMotion}
+                      onCheckedChange={setReducedMotion}
+                    />
                   </div>
                 </div>
               </CardContent>
-              <CardFooter className="flex justify-end">
-                <Button onClick={handleSaveSettings} disabled={isLoading}>
-                  {isLoading ? 'Saving...' : 'Save changes'}
-                </Button>
-              </CardFooter>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="advanced" className="space-y-4">
-            <Card className="border-border/40 shadow-sm settings-card">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Database className="h-5 w-5 text-primary" /> 
-                  Advanced Settings
-                </CardTitle>
-                <CardDescription>
-                  Configure advanced options and integrations
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center justify-between rounded-lg border p-4">
-                  <div className="space-y-0.5">
-                    <Label className="text-base">Developer Mode</Label>
-                    <p className="text-muted-foreground text-sm">
-                      Enable advanced debugging features
-                    </p>
-                  </div>
-                  <Switch defaultChecked={false} className="data-[state=checked]:bg-primary" />
-                </div>
-                
-                <div className="flex items-center justify-between rounded-lg border p-4">
-                  <div className="space-y-0.5">
-                    <Label className="text-base">API Access</Label>
-                    <p className="text-muted-foreground text-sm">
-                      Allow external applications to access your data
-                    </p>
-                  </div>
-                  <Switch defaultChecked={true} className="data-[state=checked]:bg-primary" />
-                </div>
-                
-                <div className="flex items-center justify-between rounded-lg border p-4">
-                  <div className="space-y-0.5">
-                    <Label className="text-base">Analytics Tracking</Label>
-                    <p className="text-muted-foreground text-sm">
-                      Collect usage data to improve the application
-                    </p>
-                  </div>
-                  <Switch defaultChecked={true} className="data-[state=checked]:bg-primary" />
-                </div>
-
-                <div className="pt-4">
-                  <Button variant="destructive">
-                    Reset All Settings
-                  </Button>
-                </div>
-              </CardContent>
-              <CardFooter className="flex justify-between">
-                <Button variant="outline" className="border-border/40">Export Settings</Button>
-                <Button onClick={handleSaveSettings} disabled={isLoading}>
-                  {isLoading ? 'Saving...' : 'Save changes'}
+              <CardFooter>
+                <Button 
+                  onClick={handleSavePreferences} 
+                  disabled={isLoading}
+                  className="gap-2"
+                  style={{ 
+                    background: 'linear-gradient(135deg, hsl(166 100% 70%), hsl(180 75% 50%))',
+                    color: 'hsl(217 45% 10%)',
+                  }}
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="h-4 w-4" />
+                      Save Preferences
+                    </>
+                  )}
                 </Button>
               </CardFooter>
             </Card>

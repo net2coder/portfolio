@@ -19,7 +19,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  Sparkles
+  Terminal
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAdmin } from '@/contexts/AdminContext';
@@ -48,9 +48,13 @@ const AdminSidebar = () => {
     <Sidebar 
       variant="inset" 
       collapsible="icon"
-      className="border-r border-border/50 bg-sidebar-background"
+      className="border-r"
+      style={{ 
+        background: 'hsl(217 45% 10%)', 
+        borderColor: 'hsl(217 30% 18%)' 
+      }}
     >
-      <SidebarHeader className="border-b border-border/50 p-4">
+      <SidebarHeader className="p-4" style={{ borderBottom: '1px solid hsl(217 30% 18%)' }}>
         <div className="flex items-center justify-between">
           {open ? (
             <motion.div 
@@ -58,17 +62,29 @@ const AdminSidebar = () => {
               animate={{ opacity: 1, x: 0 }}
               className="flex items-center gap-3"
             >
-              <div className="h-10 w-10 rounded-xl admin-gradient-bg flex items-center justify-center shadow-md shadow-primary/20">
-                <Sparkles className="h-5 w-5 text-primary-foreground" />
+              <div 
+                className="h-10 w-10 rounded-lg flex items-center justify-center"
+                style={{ 
+                  background: 'linear-gradient(135deg, hsl(166 100% 70%), hsl(180 75% 50%))',
+                  boxShadow: '0 4px 15px hsl(166 100% 70% / 0.3)'
+                }}
+              >
+                <Terminal className="h-5 w-5" style={{ color: 'hsl(217 45% 10%)' }} />
               </div>
               <div className="flex flex-col">
-                <span className="font-bold text-foreground tracking-tight">Portfolio</span>
-                <span className="text-xs text-muted-foreground font-medium">Admin Panel</span>
+                <span className="font-bold tracking-tight" style={{ color: 'hsl(210 40% 95%)' }}>Portfolio</span>
+                <span className="text-xs font-mono" style={{ color: 'hsl(166 100% 70%)' }}>admin</span>
               </div>
             </motion.div>
           ) : (
-            <div className="h-10 w-10 rounded-xl admin-gradient-bg flex items-center justify-center mx-auto shadow-md shadow-primary/20">
-              <Sparkles className="h-5 w-5 text-primary-foreground" />
+            <div 
+              className="h-10 w-10 rounded-lg flex items-center justify-center mx-auto"
+              style={{ 
+                background: 'linear-gradient(135deg, hsl(166 100% 70%), hsl(180 75% 50%))',
+                boxShadow: '0 4px 15px hsl(166 100% 70% / 0.3)'
+              }}
+            >
+              <Terminal className="h-5 w-5" style={{ color: 'hsl(217 45% 10%)' }} />
             </div>
           )}
           {open && (
@@ -76,7 +92,8 @@ const AdminSidebar = () => {
               variant="ghost"
               size="icon"
               onClick={() => setOpen(false)}
-              className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg transition-all duration-200"
+              className="h-8 w-8 rounded-md transition-all duration-200"
+              style={{ color: 'hsl(217 15% 55%)' }}
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
@@ -90,12 +107,13 @@ const AdminSidebar = () => {
             variant="ghost"
             size="icon"
             onClick={() => setOpen(true)}
-            className="h-8 w-8 mx-auto mb-3 text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg transition-all duration-200"
+            className="h-8 w-8 mx-auto mb-3 rounded-md transition-all duration-200"
+            style={{ color: 'hsl(217 15% 55%)' }}
           >
             <ChevronRight className="h-4 w-4" />
           </Button>
         )}
-        <SidebarMenu className="space-y-1.5">
+        <SidebarMenu className="space-y-1">
           {navItems.map((item, index) => (
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton asChild tooltip={item.title}>
@@ -110,8 +128,7 @@ const AdminSidebar = () => {
                 >
                   <item.icon className={cn(
                     "h-5 w-5 shrink-0 transition-transform duration-200 group-hover:scale-110",
-                    isActive(item.url, item.end) && "text-primary"
-                  )} />
+                  )} style={{ color: isActive(item.url, item.end) ? 'hsl(166 100% 70%)' : 'inherit' }} />
                   {open && (
                     <motion.span 
                       initial={{ opacity: 0 }}
@@ -128,7 +145,7 @@ const AdminSidebar = () => {
         </SidebarMenu>
       </SidebarContent>
       
-      <SidebarFooter className="border-t border-border/50 p-3 space-y-1.5">
+      <SidebarFooter className="p-3 space-y-1" style={{ borderTop: '1px solid hsl(217 30% 18%)' }}>
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild tooltip="View Site">
@@ -147,7 +164,8 @@ const AdminSidebar = () => {
             <SidebarMenuButton asChild tooltip="Logout">
               <button
                 onClick={logout}
-                className="admin-nav-item w-full text-destructive hover:text-destructive group"
+                className="admin-nav-item w-full group"
+                style={{ color: 'hsl(0 84% 60%)' }}
               >
                 <LogOut className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:scale-110" />
                 {open && <span>Logout</span>}
