@@ -23,19 +23,28 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // Check if user has admin role
   const checkAdminRole = async (userId: string): Promise<boolean> => {
-    const { data, error } = await supabase
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', userId)
-      .eq('role', 'admin')
-      .maybeSingle();
-    
-    if (error) {
-      console.error('Error checking admin role:', error);
+    try {
+      const { data, error } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', userId)
+        .eq('role', 'admin')
+        .maybeSingle();
+      
+      if (error) {
+        console.error('Error checking admin role:', error);
+        // If table doesn't exist, log helpful message
+        if (error.code === 'PGRST116' || error.message?.includes('does not exist')) {
+          console.error('⚠️ user_roles table does not exist. Please run database migrations.');
+        }
+        return false;
+      }
+      
+      return !!data;
+    } catch (err) {
+      console.error('Unexpected error checking admin role:', err);
       return false;
     }
-    
-    return !!data;
   };
 
   useEffect(() => {
