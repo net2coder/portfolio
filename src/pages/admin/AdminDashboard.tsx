@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate, Routes, Route, Navigate } from 'react-router-dom';
 import { useAdmin } from '@/contexts/AdminContext';
+import SEO from '@/components/SEO';
 import AdminSidebar from '@/components/admin/AdminSidebar';
 import AdminHeader from '@/components/admin/AdminHeader';
 import ProjectsManager from '@/components/admin/ProjectsManager';
@@ -54,8 +55,14 @@ const AdminDashboard = () => {
   }
   
   return (
-    <SidebarProvider defaultOpen={true}>
-      <div className="flex min-h-screen w-full" style={{ background: 'linear-gradient(135deg, hsl(217 33% 10%) 0%, hsl(217 45% 8%) 100%)' }}>
+    <>
+      <SEO
+        title="Admin Dashboard | net2coder"
+        description="Admin dashboard"
+        noindex={true}
+      />
+      <SidebarProvider defaultOpen={true}>
+        <div className="flex min-h-screen w-full" style={{ background: 'linear-gradient(135deg, hsl(217 33% 10%) 0%, hsl(217 45% 8%) 100%)' }}>
         <AdminSidebar />
         
         <div className="flex flex-1 flex-col min-w-0">
@@ -95,8 +102,9 @@ const AdminDashboard = () => {
             }
           }}
         />
-      </div>
-    </SidebarProvider>
+        </div>
+      </SidebarProvider>
+    </>
   );
 };
 

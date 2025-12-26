@@ -108,10 +108,7 @@ const SkillsProgress: React.FC = () => {
             </div>
             <div className="h-2 bg-portfolio-backgroundLight rounded-full overflow-hidden">
               <div 
-                className={cn(
-                  "h-full bg-portfolio-primary transition-all duration-1000 ease-out",
-                  isVisible ? "w-0" : ""
-                )}
+                className="h-full bg-portfolio-primary transition-all duration-1000 ease-out"
                 style={{ 
                   width: isVisible ? `${skill.level}%` : '0%',
                   transitionDelay: `${index * 100}ms`

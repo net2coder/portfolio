@@ -1,14 +1,13 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
+# Robots.txt for net2coder.in
+# https://www.net2coder.in/robots.txt
 
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /admin/login
+
+# Sitemap
+Sitemap: https://www.net2coder.in/sitemap.xml
+
+# Crawl-delay
+Crawl-delay: 1

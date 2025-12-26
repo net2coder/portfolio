@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAdmin } from '@/contexts/AdminContext';
+import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -92,7 +93,13 @@ const AdminLogin = () => {
   };
   
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden" style={{ background: 'linear-gradient(135deg, hsl(217 33% 10%) 0%, hsl(217 45% 6%) 100%)' }}>
+    <>
+      <SEO
+        title="Admin Login | net2coder"
+        description="Admin login page"
+        noindex={true}
+      />
+      <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden" style={{ background: 'linear-gradient(135deg, hsl(217 33% 10%) 0%, hsl(217 45% 6%) 100%)' }}>
       {/* Background effects */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute top-1/4 -left-20 w-96 h-96 rounded-full opacity-20" style={{ background: 'radial-gradient(circle, hsl(166 100% 70% / 0.3), transparent 70%)' }} />
@@ -287,6 +294,7 @@ const AdminLogin = () => {
         </Card>
       </motion.div>
     </div>
+    </>
   );
 };
 

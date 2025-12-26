@@ -1,69 +1,45 @@
-# Welcome to your Lovable project
+## Portfolio – net2coder
 
-## Project info
+This is the source code for the `net2coder` portfolio, built with React, TypeScript, Vite, Tailwind CSS, and shadcn-ui, with content and contact data stored in Supabase.
 
-**URL**: https://lovable.dev/projects/a8cdfa14-c3ca-4e20-8823-7c67d77466bc
+### Running the project locally
 
-## How can I edit this code?
+1. **Install dependencies**
+   ```sh
+   npm install
+   ```
+2. **Start the dev server**
+   ```sh
+   npm run dev
+   ```
 
-There are several ways of editing your application.
+The app will start on `http://localhost:5173` by default (or the port shown in your terminal).
 
-**Use Lovable**
+### Supabase setup
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/a8cdfa14-c3ca-4e20-8823-7c67d77466bc) and start prompting.
+- **Create a Supabase project** in your Supabase dashboard.
+- In the project **Settings → API**, copy your:
+  - Project URL (e.g., `https://your-project-ref.supabase.co`)
+  - `anon` public API key (safe to expose in frontend)
+- Create a `.env` file in the project root:
+  ```sh
+  VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+  VITE_SUPABASE_PUBLISHABLE_KEY=your-anon-key-here
+  ```
+- **Note:** The app only requires `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. If you have `VITE_SUPABASE_PROJECT_ID`, it's optional and not currently used.
+- The frontend uses the typed client from `src/integrations/supabase/client.ts` and `src/integrations/supabase/types.ts`.
 
-Changes made via Lovable will be committed automatically to this repo.
+### Supabase edge function – contact form
 
-**Use your preferred IDE**
+- The contact form posts to the `submit-contact` edge function defined in `supabase/functions/submit-contact/index.ts`.
+- To deploy it from the project root (with the Supabase CLI installed and linked to your project):
+  ```sh
+  supabase functions deploy submit-contact --project-ref cjuzpaividdvqrucltjm
+  ```
+- Make sure the environment variables `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are configured for that function in the Supabase dashboard.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+### Tech stack
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with .
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/a8cdfa14-c3ca-4e20-8823-7c67d77466bc) and click on Share -> Publish.
-
-## I want to use a custom domain - is that possible?
-
-We don't support custom domains (yet). If you want to deploy your project under your own domain then we recommend using Netlify. Visit our docs for more details: [Custom domains](https://docs.lovable.dev/tips-tricks/custom-domain/)
+- React + TypeScript + Vite
+- Tailwind CSS + shadcn-ui
+- Supabase (database + edge functions)

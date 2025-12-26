@@ -83,7 +83,7 @@ const SocialSidebar = () => {
             );
           })}
         </div>
-        <div className="w-px h-24 bg-portfolio-slate"></div>
+        <div className="w-px h-24 bg-portfolio-slate invisible"></div>
       </div>
 
       <div 
@@ -95,12 +95,12 @@ const SocialSidebar = () => {
         {emailContent && (
           <a 
             href={`mailto:${emailContent.value}`}
-            className="font-mono text-portfolio-slate hover:text-portfolio-primary vertical-text tracking-widest transform rotate-90 origin-bottom-right mb-32"
+            className="font-mono text-portfolio-slate hover:text-portfolio-primary vertical-text tracking-widest transform rotate-90 origin-bottom-right mb-6"
           >
             {emailContent.value}
           </a>
         )}
-        <div className="w-px h-24 bg-portfolio-slate"></div>
+        <div className="w-px h-24 bg-portfolio-slate mt-6 invisible"></div>
       </div>
     </>
   );
