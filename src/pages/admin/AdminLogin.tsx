@@ -72,8 +72,13 @@ const AdminLogin = () => {
   const onForgotPassword = async (data: ForgotPasswordValues) => {
     setForgotPasswordLoading(true);
     try {
+      // Use production URL for email links, fallback to current origin for local dev
+      const redirectUrl = import.meta.env.PROD 
+        ? 'https://www.net2coder.in/admin/reset-password'
+        : `${window.location.origin}/admin/reset-password`;
+      
       const { error } = await supabase.auth.resetPasswordForEmail(data.email, {
-        redirectTo: `${window.location.origin}/admin/reset-password`,
+        redirectTo: redirectUrl,
       });
 
       if (error) {

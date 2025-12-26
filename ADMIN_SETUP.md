@@ -58,6 +58,30 @@ To find the user ID:
    WHERE ur.role = 'admin';
    ```
 
+## Step 5: Configure Password Reset Email Template
+
+1. Go to **Authentication → Email Templates** in Supabase Dashboard
+   - Direct link: https://supabase.com/dashboard/project/cjuzpaividdvqrucltjm/auth/templates/reset-password
+2. Select **"Reset Password"** template
+3. **Copy the HTML template** from `supabase/email-templates/reset-password.html` and paste it into the template editor
+4. **Subject line** (optional, customize as needed):
+   ```
+   Reset Your Password - net2coder
+   ```
+5. The template uses `{{ .ConfirmationURL }}` which Supabase automatically replaces with the correct reset link
+6. Click **"Save"** to apply the template
+
+### Configure Site URL
+
+1. Go to **Authentication → URL Configuration** in Supabase Dashboard
+2. Set **Site URL** to: `https://www.net2coder.in`
+3. Add to **Redirect URLs**:
+   - `https://www.net2coder.in/admin/reset-password`
+   - `http://localhost:8080/admin/reset-password` (for local development)
+4. Click **"Save"** to apply the changes
+
+**Note**: The `{{ .ConfirmationURL }}` variable in the template will automatically include the redirect URL you configured above, so users will be sent to `/admin/reset-password` after clicking the link.
+
 ## Troubleshooting
 
 ### Admin route shows "Not Found" on Vercel
